@@ -43,12 +43,15 @@ enum MathRenderError: Error, LocalizedError {
     case notRendered
     /// The renderer was torn down while a render was in flight.
     case cancelled
+    /// The web content process died (e.g. under memory pressure) before the page signalled.
+    case webContentTerminated
 
     var errorDescription: String? {
         switch self {
         case let .renderFailed(message): return "Maths rendering failed: \(message)"
         case .notRendered: return "The page had not finished rendering."
         case .cancelled: return "Rendering was cancelled."
+        case .webContentTerminated: return "The rendering process stopped unexpectedly. Please try again."
         }
     }
 }
@@ -69,6 +72,12 @@ final class MathRenderer: NSObject {
 
     private var state: State = .idle
     private var continuation: CheckedContinuation<CGFloat, any Error>?
+    /// Identifies the render in flight. Each page posts back the token it was built with, so
+    /// a completion from a page this renderer has since replaced cannot resolve the new await.
+    private(set) var renderToken = 0
+
+    /// Whether a render is awaiting its completion message.
+    var isRenderPending: Bool { continuation != nil }
 
     init(bundle: Bundle = .main) {
         let configuration = WKWebViewConfiguration()
@@ -76,7 +85,13 @@ final class MathRenderer: NSObject {
         webView = PassthroughScrollWebView(frame: .zero, configuration: configuration)
         super.init()
 
-        configuration.userContentController.add(self, name: Self.messageHandlerName)
+        // Registered through a weak proxy: the controller retains its handlers strongly, and
+        // this renderer owns the web view that owns the controller, so registering `self`
+        // directly leaked every renderer and its WebContent process for the app's lifetime.
+        configuration.userContentController.add(
+            WeakScriptMessageHandler(target: self),
+            name: Self.messageHandlerName
+        )
         webView.navigationDelegate = self
         #if os(macOS)
         webView.setValue(false, forKey: "drawsBackground")
@@ -100,7 +115,8 @@ final class MathRenderer: NSObject {
     func render(_ document: MathDocument) async throws -> CGFloat {
         finishPending(with: MathRenderError.cancelled)
         state = .rendering
-        webView.loadHTMLString(document.html(), baseURL: KaTeXAssets.baseURL)
+        renderToken &+= 1
+        webView.loadHTMLString(document.html(renderToken: renderToken), baseURL: KaTeXAssets.baseURL)
 
         return try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<CGFloat, any Error>) in
             self.continuation = continuation
@@ -133,12 +149,13 @@ final class MathRenderer: NSObject {
 
 // MARK: - Render completion channel
 
-extension MathRenderer: WKScriptMessageHandler {
-    func userContentController(
-        _ userContentController: WKUserContentController,
-        didReceive message: WKScriptMessage
-    ) {
-        let body = message.body as? [String: Any]
+extension MathRenderer {
+    /// Handles one completion message from the page. Separated from the WebKit callback so
+    /// it can be exercised directly.
+    func handleCompletion(_ body: [String: Any]?) {
+        // A message from a page that has since been replaced — or with no token at all —
+        // belongs to no render this renderer is waiting on.
+        guard let token = (body?["token"] as? NSNumber)?.intValue, token == renderToken else { return }
         let status = body?["status"] as? String ?? "failed"
         let detail = body?["message"] as? String ?? "unknown rendering error"
         let failures = (body?["failures"] as? [Any])?.count ?? 0
@@ -179,4 +196,31 @@ extension MathRenderer: WKNavigationDelegate {
         finishPending(with: MathRenderError.renderFailed(error.localizedDescription))
     }
     // swiftlint:enable implicitly_unwrapped_optional
+
+    /// The WebContent process can die mid-render (memory pressure, a WebKit crash); its page
+    /// will never post, so the await is resolved with an error here instead of hanging an
+    /// export forever.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        state = .failed("web content process terminated")
+        finishPending(with: MathRenderError.webContentTerminated)
+    }
+}
+
+/// Forwards script messages to a renderer it holds only weakly, which breaks the
+/// controller → handler → renderer → web view → controller retain cycle.
+private final class WeakScriptMessageHandler: NSObject, WKScriptMessageHandler {
+    weak var target: MathRenderer?
+
+    init(target: MathRenderer) {
+        self.target = target
+    }
+
+    func userContentController(
+        _ userContentController: WKUserContentController,
+        didReceive message: WKScriptMessage
+    ) {
+        MainActor.assumeIsolated {
+            target?.handleCompletion(message.body as? [String: Any])
+        }
+    }
 }

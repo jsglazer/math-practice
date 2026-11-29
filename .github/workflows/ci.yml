@@ -14,5 +14,14 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Build
-        run: xcodebuild build -project MathPractice.xcodeproj -scheme MathPractice -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO
+      - name: Lint
+        # Fails on SwiftLint errors (per .swiftlint.yml); warnings are reported, not fatal.
+        run: |
+          command -v swiftlint >/dev/null || brew install swiftlint
+          swiftlint lint --reporter github-actions-logging
+      - name: Core tests
+        run: swift test
+      - name: Build and test the app shell
+        # Builds the macOS app and runs MathPracticeAppTests (SwiftData stores against
+        # in-memory containers, pack import, dedup, AppModel wiring, the KaTeX renderer).
+        run: xcodebuild test -project MathPractice.xcodeproj -scheme MathPractice -destination 'platform=macOS,arch=arm64' CODE_SIGNING_ALLOWED=NO

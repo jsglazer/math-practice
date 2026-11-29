@@ -91,22 +91,22 @@ struct PresentationTests {
     func stepTitlesTypesetTheirMaths() {
         for problem in Self.problems {
             for (index, step) in problem.steps.enumerated() {
-                let where_ = "\(problem.templateID.rawValue) step \(index + 1): '\(step.title)'"
+                let location = "\(problem.templateID.rawValue) step \(index + 1): '\(step.title)'"
                 let pieces = step.title.components(separatedBy: "$")
 
-                #expect(pieces.count % 2 == 1, "\(where_) has an unmatched $")
+                #expect(pieces.count % 2 == 1, "\(location) has an unmatched $")
 
                 // Even indices are the prose between the math spans.
                 for prose in stride(from: 0, to: pieces.count, by: 2).map({ pieces[$0] }) {
                     let leaked = prose.filter(Self.latexOnlyCharacters.contains)
                     #expect(
                         leaked.isEmpty,
-                        "\(where_) prints LaTeX '\(leaked)' outside $…$, so it renders raw"
+                        "\(location) prints LaTeX '\(leaked)' outside $…$, so it renders raw"
                     )
                 }
                 // And a math span with nothing in it would render as an empty box.
                 for math in stride(from: 1, to: pieces.count, by: 2).map({ pieces[$0] }) {
-                    #expect(!math.isEmpty, "\(where_) has an empty $$ span")
+                    #expect(!math.isEmpty, "\(location) has an empty $$ span")
                 }
             }
         }

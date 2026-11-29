@@ -7,61 +7,105 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0140832BB3CA8145B5A6EF23 /* PersistenceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C58EFA870EF8178CE19D27C /* PersistenceController.swift */; };
 		02956496055346B23F0BFEB2 /* MathPracticeCore in Frameworks */ = {isa = PBXBuildFile; productRef = 9E668DAE20A936EACB69F27F /* MathPracticeCore */; };
+		062D433DF7F995B09FF9F00E /* SessionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33DAE3CCF8AA5F1752F93043 /* SessionsView.swift */; };
+		0A41A20686ABFD6A5556A233 /* MathPracticeCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5CD816588F98EC01A939FB7A /* MathPracticeCore */; };
 		0AC4D4EB8FE7F079800CB8A2 /* MarkdownSolutionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6801D32377467297703A7722 /* MarkdownSolutionView.swift */; };
 		0D4D57002ECBDBDE19602820 /* LibraryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C4F61480A5CB94E87C3C9BA /* LibraryModels.swift */; };
+		0E1571BD09B708A4690ED957 /* AppModel+Derived.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6328F81AA2C381EC895FC443 /* AppModel+Derived.swift */; };
+		10566F112908A9BA4F6393C7 /* CustomMixPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 198F6B28337590CBFBE95937 /* CustomMixPreferences.swift */; };
 		132E08AF3B207E9D67BB77D5 /* DeduplicationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37E0B541F812DB152AD94B0E /* DeduplicationService.swift */; };
 		14810F8D466FBC8A6FD2892A /* PlatformClipboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9206B33FB0822C561CC3C665 /* PlatformClipboard.swift */; };
 		15B693544CC5EF7FE4429F8B /* PackImportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59FA40CD26CA88F408B9B970 /* PackImportService.swift */; };
+		188FEEE83548707AF4FB7798 /* SessionExporting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BE3D982D3DA85C9F957C891 /* SessionExporting.swift */; };
 		19DF735858450784578009DF /* PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCF576AFE82FA8DC7408F8B0 /* PracticeView.swift */; };
+		222F7D1272BFDCEF106D1677 /* WorksheetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51B088F018B04D1BF3B597B0 /* WorksheetStore.swift */; };
+		223FB4D0257082839E92268C /* PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCF576AFE82FA8DC7408F8B0 /* PracticeView.swift */; };
+		2439A4C228847AF2CD2F08A6 /* MathTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3271B69343A7DC6D8DBC064E /* MathTextView.swift */; };
 		2609CAA541B946F91D8C1608 /* MathRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99526EE8967DEB60093A0CA5 /* MathRenderer.swift */; };
 		2768A7A0A44F7F6529146C5D /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 846FEF2D607662D1D49633DB /* DashboardView.swift */; };
+		2826CB49C4F01B415EB90893 /* AppModel+Derived.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6328F81AA2C381EC895FC443 /* AppModel+Derived.swift */; };
+		29370DE285F460FB6443948E /* StoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F745C0769A6268209A8E458F /* StoreTests.swift */; };
 		2B4D921CD84FAF55F2CCD3EF /* KeyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6072E6F18E01DA67ADCF4DF /* KeyView.swift */; };
+		2CD4F6C890FD3D9D27327F7A /* WorksheetsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 187488CDCAEBAA356DF5CFCD /* WorksheetsView.swift */; };
 		2FE940D0762C4B0EBD16D7C5 /* SessionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33DAE3CCF8AA5F1752F93043 /* SessionsView.swift */; };
 		33BAEE13A4194648E6610132 /* CustomMixPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 198F6B28337590CBFBE95937 /* CustomMixPreferences.swift */; };
 		34DE52EB8F8FF657F9AABFE7 /* SessionExporting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BE3D982D3DA85C9F957C891 /* SessionExporting.swift */; };
 		350E645EB638521F62CF77BC /* EventStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B8D3E318B5AFFEB919106E7 /* EventStore.swift */; };
 		35E24CF948B7653567A1D897 /* SessionExporting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BE3D982D3DA85C9F957C891 /* SessionExporting.swift */; };
+		35EEE8DA13CC58C50AA2FAD0 /* LogModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0926473ECB900B36FC4204A0 /* LogModels.swift */; };
+		3839F6341E3F910E78468DE8 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E18426DF1C3B7D1D57EDCA3E /* AppModel.swift */; };
 		398FF4D8D9AF47412915994B /* katex in Resources */ = {isa = PBXBuildFile; fileRef = 6F54EA1ADCCEDAEA70F4AAF4 /* katex */; };
+		39B19155196FF294D7C33E89 /* DeduplicationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37E0B541F812DB152AD94B0E /* DeduplicationService.swift */; };
 		3A2A351B62607DF5EDE78542 /* LogModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0926473ECB900B36FC4204A0 /* LogModels.swift */; };
+		3B80BEC3C07E2D278EA59B10 /* ContextSaving.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8ECDFC5F3A18F4728C371CF /* ContextSaving.swift */; };
+		3BABCD814CD066837AAB866C /* PlatformClipboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9206B33FB0822C561CC3C665 /* PlatformClipboard.swift */; };
 		3CB6F9B9BC496022AC4C9331 /* SessionExporterInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B6BFCB1D7BDEF6D9530219 /* SessionExporterInstaller.swift */; };
 		3D063F4035A65D2AC2F2C729 /* WorksheetsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 187488CDCAEBAA356DF5CFCD /* WorksheetsView.swift */; };
 		3D33F33BD9B7C2885CA9EB53 /* EventStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B8D3E318B5AFFEB919106E7 /* EventStore.swift */; };
 		3F5A44FF92D3BC0AECE7CC06 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E18426DF1C3B7D1D57EDCA3E /* AppModel.swift */; };
+		3FDFAE2D26044E0D26654CA8 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 846FEF2D607662D1D49633DB /* DashboardView.swift */; };
+		41D80DDF97D1CE0C4A63528E /* katex in Resources */ = {isa = PBXBuildFile; fileRef = 6F54EA1ADCCEDAEA70F4AAF4 /* katex */; };
 		4322C2220A279B12A6E63B25 /* MathTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3271B69343A7DC6D8DBC064E /* MathTextView.swift */; };
+		435D67A0EFFB4E77A7A45026 /* AppModel+Packs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 882AD2B416982F34296CD999 /* AppModel+Packs.swift */; };
 		48CEA2EDF776E792BC26CF54 /* MathTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3271B69343A7DC6D8DBC064E /* MathTextView.swift */; };
+		4D8D59B0A5496C9D8C298208 /* MacSessionExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68BE4C11EE4AE76689310B4E /* MacSessionExporter.swift */; };
 		547BD98FC567DF4ADE3D5B4F /* MathDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCD1C7AF96DBB7F306FBF0AB /* MathDocument.swift */; };
 		54FBEA365665A9CA1253065E /* WorksheetExporting.swift in Sources */ = {isa = PBXBuildFile; fileRef = E328C1E49F6D984CE8B90609 /* WorksheetExporting.swift */; };
 		564BF4DD9C7574BC07A4A950 /* MacKeyExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB2D71B9C98EE7CE6D9DD6D4 /* MacKeyExporter.swift */; };
+		59723490656971C31AF252B3 /* MathDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCD1C7AF96DBB7F306FBF0AB /* MathDocument.swift */; };
+		59E9E42B7EDAC626D91572AE /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F07628E40D80964914AC273 /* RootView.swift */; };
+		5A75CAFF3E602BBB44B7FAFC /* MarkdownSolutionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6801D32377467297703A7722 /* MarkdownSolutionView.swift */; };
 		5B2626A44929843A1721E805 /* ClassAndNoteControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B7866FFA78F864CD684E595 /* ClassAndNoteControls.swift */; };
 		5B59527496C9C9E6C092AEBC /* WorksheetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51B088F018B04D1BF3B597B0 /* WorksheetStore.swift */; };
 		5F30E1CEB2A10C12CBAEE7D3 /* KaTeXAssets.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA53430016646E194DA409CB /* KaTeXAssets.swift */; };
 		5FB0A91602E03832F97BFB6A /* ActivityWatchSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8654B476E46729AEA447AC3A /* ActivityWatchSettingsSection.swift */; };
+		60115EC090EB34467A4A311E /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA353199996CEDC695D17398 /* TestSupport.swift */; };
+		678544F662E87E8C8E89D8E3 /* AppModel+Derived.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6328F81AA2C381EC895FC443 /* AppModel+Derived.swift */; };
+		6A8AA00D5E4CE56D2C56CE18 /* ClassAndNoteControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B7866FFA78F864CD684E595 /* ClassAndNoteControls.swift */; };
 		6C2F0D1C5E1F65FF4F10C5E6 /* MacSessionExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68BE4C11EE4AE76689310B4E /* MacSessionExporter.swift */; };
 		765F0AC3C417897CBAFFCE97 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC34061659930113212A557A /* SettingsView.swift */; };
+		79C1B28C459F55140CDB366C /* AppModel+Packs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 882AD2B416982F34296CD999 /* AppModel+Packs.swift */; };
 		7A35E272AA366287C3F61D35 /* PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCF576AFE82FA8DC7408F8B0 /* PracticeView.swift */; };
 		7B85049A5A7501BCAC735AEE /* DeviceIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A849205F092A26E2F2B0DB7 /* DeviceIdentity.swift */; };
 		7D5AE88CFB647B2C14C6A9BB /* KaTeXAssets.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA53430016646E194DA409CB /* KaTeXAssets.swift */; };
 		7F7FC954225F6BA531A33DCC /* DeduplicationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37E0B541F812DB152AD94B0E /* DeduplicationService.swift */; };
 		7F9C63F0C3346B1C075883B7 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F07628E40D80964914AC273 /* RootView.swift */; };
+		7FAE2A20BA1C1622B1386CE1 /* WorksheetExporterInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06739EBEDF98B708C01DA7FF /* WorksheetExporterInstaller.swift */; };
 		7FB61C5E34C28DEFD84B02FF /* KeyExporting.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0A174302DA4F24A0E13ABB9 /* KeyExporting.swift */; };
+		846A638F826176DE5D39EE09 /* SessionExporterInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32EEA3B43CECCDF7B196EB4C /* SessionExporterInstaller.swift */; };
 		848CE0F1FF6210742452E6E5 /* katex in Resources */ = {isa = PBXBuildFile; fileRef = 6F54EA1ADCCEDAEA70F4AAF4 /* katex */; };
 		88F1BC148C386A245A4EE508 /* KeyProblemStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1459D134AA2F89E85B62859A /* KeyProblemStore.swift */; };
 		8B3C066B82F9BEEC14360706 /* ActivityWatchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61095829D75BE1CE1A58BDF2 /* ActivityWatchService.swift */; };
 		9125DB9FA89484D7BB8372E6 /* KeyExporting.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0A174302DA4F24A0E13ABB9 /* KeyExporting.swift */; };
+		9180112C83A653FA0F4719B4 /* ActivityWatchSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8654B476E46729AEA447AC3A /* ActivityWatchSettingsSection.swift */; };
 		92940F614E5F3AE10BE11920 /* MathPracticeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74CF28C8DD3D4164164C436F /* MathPracticeApp.swift */; };
 		92AC5A6B7C510094F46E1FB2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D8D67AE42EEF678387F86B8E /* Assets.xcassets */; };
 		94713DF1CB820961B997CB2E /* WorksheetExporterInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06739EBEDF98B708C01DA7FF /* WorksheetExporterInstaller.swift */; };
 		95B84DD93D0EE59DF8727E52 /* ActivityWatchStubs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60726132B005AB89FD43253E /* ActivityWatchStubs.swift */; };
 		9C69B0C683763E2B30B68C5F /* WorksheetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51B088F018B04D1BF3B597B0 /* WorksheetStore.swift */; };
+		9D91D9C4EE28B025B61B9772 /* MacWorksheetExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 485A9117E9B925DA4C37B220 /* MacWorksheetExporter.swift */; };
+		9DD04F3100BC0A490E92885F /* KaTeXAssets.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA53430016646E194DA409CB /* KaTeXAssets.swift */; };
+		9E2F54F0EE267DE140D8C98E /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC34061659930113212A557A /* SettingsView.swift */; };
 		A00CD40E831F08D10C149FEA /* ClassPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6026C324190BE0A49ADC073C /* ClassPreferences.swift */; };
+		A12906D382A60A7A3597289A /* KeyProblemStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1459D134AA2F89E85B62859A /* KeyProblemStore.swift */; };
+		A43296FA47598D8B28304BDF /* MacKeyExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB2D71B9C98EE7CE6D9DD6D4 /* MacKeyExporter.swift */; };
 		A48E94CA80FFB1954B39AE59 /* KeyExporterInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76DF1C671611410AEEBFF38D /* KeyExporterInstaller.swift */; };
+		A9CD6CD81BBA8E96D5F583BA /* AppModel+Packs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 882AD2B416982F34296CD999 /* AppModel+Packs.swift */; };
+		ABE573CC5D68838EC6030DEF /* ClassPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6026C324190BE0A49ADC073C /* ClassPreferences.swift */; };
 		AF7454B26316692735117489 /* LogModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0926473ECB900B36FC4204A0 /* LogModels.swift */; };
+		B1E0544DE49F49FA5ACF5FCD /* RenderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54E37789B006C1D440CA31D /* RenderingTests.swift */; };
+		B3584A07E6C13E2FFADA2F29 /* LibraryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C4F61480A5CB94E87C3C9BA /* LibraryModels.swift */; };
 		B47569BFF17629D66010B21D /* WorksheetsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 187488CDCAEBAA356DF5CFCD /* WorksheetsView.swift */; };
 		B6D4BDE9B0679771A5B68DE6 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 846FEF2D607662D1D49633DB /* DashboardView.swift */; };
+		B72F803153E4FCF82ABAEBED /* SyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C79A16AE92B6AD8CF28056BE /* SyncTests.swift */; };
+		BBED0DB8D2A005E021600028 /* ActivityWatchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61095829D75BE1CE1A58BDF2 /* ActivityWatchService.swift */; };
 		BFBB091011A2026E34E4A5DF /* PersistenceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C58EFA870EF8178CE19D27C /* PersistenceController.swift */; };
 		BFFC2AE37CB10467CD2AD131 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D8D67AE42EEF678387F86B8E /* Assets.xcassets */; };
+		C21619FEF6C989D40BE64814 /* ContextSaving.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8ECDFC5F3A18F4728C371CF /* ContextSaving.swift */; };
 		C3C49DCEB92810A14B039450 /* MathDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCD1C7AF96DBB7F306FBF0AB /* MathDocument.swift */; };
+		C8C3F067221E7F582801151B /* WorksheetExporting.swift in Sources */ = {isa = PBXBuildFile; fileRef = E328C1E49F6D984CE8B90609 /* WorksheetExporting.swift */; };
 		C8D749D54AF8220022B5AC96 /* KeyExporterInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71A5A0D8225F5150FA7C872F /* KeyExporterInstaller.swift */; };
 		CCB27A69571B4D6E9309D9E8 /* MathPracticeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74CF28C8DD3D4164164C436F /* MathPracticeApp.swift */; };
 		CD02261E135A22D7A50F5947 /* CustomMixSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 547458D86E3EDD25F47616DE /* CustomMixSheet.swift */; };
@@ -72,10 +116,14 @@
 		D2D67A7991CCC9868BBA8668 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC34061659930113212A557A /* SettingsView.swift */; };
 		D4E409251155D77A58174B7C /* MacWorksheetExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 485A9117E9B925DA4C37B220 /* MacWorksheetExporter.swift */; };
 		D83C014C3FB828C407FF4B0A /* ClassAndNoteControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B7866FFA78F864CD684E595 /* ClassAndNoteControls.swift */; };
+		D84241A6530D19EA833E10C3 /* MathRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99526EE8967DEB60093A0CA5 /* MathRenderer.swift */; };
+		D8CF4338DA2C24F3EB2FFE0F /* DeviceIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A849205F092A26E2F2B0DB7 /* DeviceIdentity.swift */; };
 		D934A5EAEA18E6B39A938DD7 /* CustomMixSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 547458D86E3EDD25F47616DE /* CustomMixSheet.swift */; };
 		D9784F504121CB07C4DA5692 /* PlatformClipboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9206B33FB0822C561CC3C665 /* PlatformClipboard.swift */; };
 		DBB5DDEB8F4BDF46791533A0 /* MathPracticeCore in Frameworks */ = {isa = PBXBuildFile; productRef = 9FF61486D6172A12D642B9BB /* MathPracticeCore */; };
+		DF72C5851C130DFCCEA50C07 /* KeyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6072E6F18E01DA67ADCF4DF /* KeyView.swift */; };
 		E2B15CE9F2B61EE813EFE774 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F07628E40D80964914AC273 /* RootView.swift */; };
+		E610BD03F750A47662E08340 /* KeyExporterInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76DF1C671611410AEEBFF38D /* KeyExporterInstaller.swift */; };
 		E7405422667486724FE99EB2 /* DeviceIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A849205F092A26E2F2B0DB7 /* DeviceIdentity.swift */; };
 		E769612700389645A94E059C /* SessionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33DAE3CCF8AA5F1752F93043 /* SessionsView.swift */; };
 		E9196188FA55C2B36783B7FB /* SessionExporterInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32EEA3B43CECCDF7B196EB4C /* SessionExporterInstaller.swift */; };
@@ -84,9 +132,14 @@
 		ED024A6BF1FE39988DF03F2A /* PersistenceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C58EFA870EF8178CE19D27C /* PersistenceController.swift */; };
 		EDACC29F21B08AFD276F26C2 /* KeyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6072E6F18E01DA67ADCF4DF /* KeyView.swift */; };
 		F1167919D6AFF9B82C532B24 /* KeyProblemStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1459D134AA2F89E85B62859A /* KeyProblemStore.swift */; };
+		F2B0B8B4C513B5053925D492 /* KeyExporting.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0A174302DA4F24A0E13ABB9 /* KeyExporting.swift */; };
 		F335B274850BAB4A233966D0 /* MathRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99526EE8967DEB60093A0CA5 /* MathRenderer.swift */; };
+		F44077D63DD35BC6C58BCB0A /* EventStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B8D3E318B5AFFEB919106E7 /* EventStore.swift */; };
+		F4872ECC938131E4A03935B1 /* ContextSaving.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8ECDFC5F3A18F4728C371CF /* ContextSaving.swift */; };
 		F56E462D0F4A971CA285D816 /* WorksheetExporterInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 564CD3DD592C9C3B13DAA836 /* WorksheetExporterInstaller.swift */; };
 		F863D5D9D80C499AF906AAA8 /* MarkdownSolutionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6801D32377467297703A7722 /* MarkdownSolutionView.swift */; };
+		FDB46D63E20FD2F0A384D4C3 /* CustomMixSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 547458D86E3EDD25F47616DE /* CustomMixSheet.swift */; };
+		FE55D880465989E0DE0EC293 /* PackImportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59FA40CD26CA88F408B9B970 /* PackImportService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -113,6 +166,7 @@
 		6026C324190BE0A49ADC073C /* ClassPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClassPreferences.swift; sourceTree = "<group>"; };
 		60726132B005AB89FD43253E /* ActivityWatchStubs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityWatchStubs.swift; sourceTree = "<group>"; };
 		61095829D75BE1CE1A58BDF2 /* ActivityWatchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityWatchService.swift; sourceTree = "<group>"; };
+		6328F81AA2C381EC895FC443 /* AppModel+Derived.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+Derived.swift"; sourceTree = "<group>"; };
 		6801D32377467297703A7722 /* MarkdownSolutionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownSolutionView.swift; sourceTree = "<group>"; };
 		68BE4C11EE4AE76689310B4E /* MacSessionExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSessionExporter.swift; sourceTree = "<group>"; };
 		6BE3D982D3DA85C9F957C891 /* SessionExporting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionExporting.swift; sourceTree = "<group>"; };
@@ -122,13 +176,18 @@
 		76DF1C671611410AEEBFF38D /* KeyExporterInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyExporterInstaller.swift; sourceTree = "<group>"; };
 		846FEF2D607662D1D49633DB /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		8654B476E46729AEA447AC3A /* ActivityWatchSettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityWatchSettingsSection.swift; sourceTree = "<group>"; };
+		882AD2B416982F34296CD999 /* AppModel+Packs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+Packs.swift"; sourceTree = "<group>"; };
 		8B8D3E318B5AFFEB919106E7 /* EventStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventStore.swift; sourceTree = "<group>"; };
 		8C4F61480A5CB94E87C3C9BA /* LibraryModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryModels.swift; sourceTree = "<group>"; };
 		9206B33FB0822C561CC3C665 /* PlatformClipboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlatformClipboard.swift; sourceTree = "<group>"; };
 		99526EE8967DEB60093A0CA5 /* MathRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathRenderer.swift; sourceTree = "<group>"; };
 		9ABDC763B9CB199D4590C26B /* MathPractice.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MathPractice.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A11F922EE288E0AC42F70906 /* MathPracticeAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MathPracticeAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA353199996CEDC695D17398 /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
 		B6072E6F18E01DA67ADCF4DF /* KeyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyView.swift; sourceTree = "<group>"; };
 		BB2D71B9C98EE7CE6D9DD6D4 /* MacKeyExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacKeyExporter.swift; sourceTree = "<group>"; };
+		C79A16AE92B6AD8CF28056BE /* SyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncTests.swift; sourceTree = "<group>"; };
+		C8ECDFC5F3A18F4728C371CF /* ContextSaving.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextSaving.swift; sourceTree = "<group>"; };
 		CA53430016646E194DA409CB /* KaTeXAssets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KaTeXAssets.swift; sourceTree = "<group>"; };
 		CCF576AFE82FA8DC7408F8B0 /* PracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeView.swift; sourceTree = "<group>"; };
 		D0A174302DA4F24A0E13ABB9 /* KeyExporting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyExporting.swift; sourceTree = "<group>"; };
@@ -137,6 +196,8 @@
 		E18426DF1C3B7D1D57EDCA3E /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		E328C1E49F6D984CE8B90609 /* WorksheetExporting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorksheetExporting.swift; sourceTree = "<group>"; };
 		F1B6BFCB1D7BDEF6D9530219 /* SessionExporterInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionExporterInstaller.swift; sourceTree = "<group>"; };
+		F54E37789B006C1D440CA31D /* RenderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderingTests.swift; sourceTree = "<group>"; };
+		F745C0769A6268209A8E458F /* StoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreTests.swift; sourceTree = "<group>"; };
 		FCD1C7AF96DBB7F306FBF0AB /* MathDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathDocument.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -146,6 +207,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				DBB5DDEB8F4BDF46791533A0 /* MathPracticeCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DF5D5C68B75869FC54D1DCFA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0A41A20686ABFD6A5556A233 /* MathPracticeCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -176,9 +245,21 @@
 			path = Sources;
 			sourceTree = "<group>";
 		};
+		1C23E5BF91EDB0ED8C9ECE28 /* MathPracticeAppTests */ = {
+			isa = PBXGroup;
+			children = (
+				F54E37789B006C1D440CA31D /* RenderingTests.swift */,
+				F745C0769A6268209A8E458F /* StoreTests.swift */,
+				C79A16AE92B6AD8CF28056BE /* SyncTests.swift */,
+				AA353199996CEDC695D17398 /* TestSupport.swift */,
+			);
+			path = MathPracticeAppTests;
+			sourceTree = "<group>";
+		};
 		236488A8A518A61D21CBF436 /* Persistence */ = {
 			isa = PBXGroup;
 			children = (
+				C8ECDFC5F3A18F4728C371CF /* ContextSaving.swift */,
 				8C4F61480A5CB94E87C3C9BA /* LibraryModels.swift */,
 				0926473ECB900B36FC4204A0 /* LogModels.swift */,
 				0C58EFA870EF8178CE19D27C /* PersistenceController.swift */,
@@ -208,6 +289,7 @@
 			children = (
 				2BF091EF86454A9370E598B1 /* MathPractice-iOS.app */,
 				9ABDC763B9CB199D4590C26B /* MathPractice.app */,
+				A11F922EE288E0AC42F70906 /* MathPracticeAppTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -226,6 +308,7 @@
 			children = (
 				BDF926BC96BEE9E951D4A48E /* Packages */,
 				0F0CE42F85850E507226693D /* Sources */,
+				892E6145E19768D159EE7E6E /* Tests */,
 				475473AB6EF812C3BEA34370 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -239,6 +322,14 @@
 				3271B69343A7DC6D8DBC064E /* MathTextView.swift */,
 			);
 			path = Rendering;
+			sourceTree = "<group>";
+		};
+		892E6145E19768D159EE7E6E /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				1C23E5BF91EDB0ED8C9ECE28 /* MathPracticeAppTests */,
+			);
+			path = Tests;
 			sourceTree = "<group>";
 		};
 		9FEA1C6C9A5EA639191C6BF0 /* Export */ = {
@@ -292,6 +383,8 @@
 			isa = PBXGroup;
 			children = (
 				E18426DF1C3B7D1D57EDCA3E /* AppModel.swift */,
+				6328F81AA2C381EC895FC443 /* AppModel+Derived.swift */,
+				882AD2B416982F34296CD999 /* AppModel+Packs.swift */,
 				6026C324190BE0A49ADC073C /* ClassPreferences.swift */,
 				198F6B28337590CBFBE95937 /* CustomMixPreferences.swift */,
 				37E0B541F812DB152AD94B0E /* DeduplicationService.swift */,
@@ -337,6 +430,26 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		17BF1B72948A4C84946F128C /* MathPracticeAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F7E21BB2D567F4F195E6C56F /* Build configuration list for PBXNativeTarget "MathPracticeAppTests" */;
+			buildPhases = (
+				BED34E91B56BFD711FE253B5 /* Sources */,
+				776874521164B11D75320251 /* Resources */,
+				DF5D5C68B75869FC54D1DCFA /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MathPracticeAppTests;
+			packageProductDependencies = (
+				5CD816588F98EC01A939FB7A /* MathPracticeCore */,
+			);
+			productName = MathPracticeAppTests;
+			productReference = A11F922EE288E0AC42F70906 /* MathPracticeAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		56ED508D8D334DB1B5CD699E /* MathPractice-iOS */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 6CFFE47D82E168A630450826 /* Build configuration list for PBXNativeTarget "MathPractice-iOS" */;
@@ -386,6 +499,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					17BF1B72948A4C84946F128C = {
+						DevelopmentTeam = PWGXN26URQ;
+						ProvisioningStyle = Automatic;
+					};
 					56ED508D8D334DB1B5CD699E = {
 						DevelopmentTeam = PWGXN26URQ;
 						ProvisioningStyle = Automatic;
@@ -414,6 +531,7 @@
 			projectRoot = "";
 			targets = (
 				838A672E677A2159F765F7F7 /* MathPractice */,
+				17BF1B72948A4C84946F128C /* MathPracticeAppTests */,
 				56ED508D8D334DB1B5CD699E /* MathPractice-iOS */,
 			);
 		};
@@ -438,6 +556,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		776874521164B11D75320251 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				41D80DDF97D1CE0C4A63528E /* katex in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -447,9 +573,12 @@
 			files = (
 				8B3C066B82F9BEEC14360706 /* ActivityWatchService.swift in Sources */,
 				5FB0A91602E03832F97BFB6A /* ActivityWatchSettingsSection.swift in Sources */,
+				678544F662E87E8C8E89D8E3 /* AppModel+Derived.swift in Sources */,
+				435D67A0EFFB4E77A7A45026 /* AppModel+Packs.swift in Sources */,
 				EC6430FE4D21E7612CF6F6D8 /* AppModel.swift in Sources */,
 				D83C014C3FB828C407FF4B0A /* ClassAndNoteControls.swift in Sources */,
 				CFE4F9472E90621F34FC6E7C /* ClassPreferences.swift in Sources */,
+				C21619FEF6C989D40BE64814 /* ContextSaving.swift in Sources */,
 				D061186D8FD31F9A5CB65DD7 /* CustomMixPreferences.swift in Sources */,
 				D934A5EAEA18E6B39A938DD7 /* CustomMixSheet.swift in Sources */,
 				2768A7A0A44F7F6529146C5D /* DashboardView.swift in Sources */,
@@ -492,9 +621,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				95B84DD93D0EE59DF8727E52 /* ActivityWatchStubs.swift in Sources */,
+				2826CB49C4F01B415EB90893 /* AppModel+Derived.swift in Sources */,
+				A9CD6CD81BBA8E96D5F583BA /* AppModel+Packs.swift in Sources */,
 				3F5A44FF92D3BC0AECE7CC06 /* AppModel.swift in Sources */,
 				5B2626A44929843A1721E805 /* ClassAndNoteControls.swift in Sources */,
 				A00CD40E831F08D10C149FEA /* ClassPreferences.swift in Sources */,
+				F4872ECC938131E4A03935B1 /* ContextSaving.swift in Sources */,
 				33BAEE13A4194648E6610132 /* CustomMixPreferences.swift in Sources */,
 				CD02261E135A22D7A50F5947 /* CustomMixSheet.swift in Sources */,
 				B6D4BDE9B0679771A5B68DE6 /* DashboardView.swift in Sources */,
@@ -526,6 +658,58 @@
 				54FBEA365665A9CA1253065E /* WorksheetExporting.swift in Sources */,
 				9C69B0C683763E2B30B68C5F /* WorksheetStore.swift in Sources */,
 				3D063F4035A65D2AC2F2C729 /* WorksheetsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BED34E91B56BFD711FE253B5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BBED0DB8D2A005E021600028 /* ActivityWatchService.swift in Sources */,
+				9180112C83A653FA0F4719B4 /* ActivityWatchSettingsSection.swift in Sources */,
+				0E1571BD09B708A4690ED957 /* AppModel+Derived.swift in Sources */,
+				79C1B28C459F55140CDB366C /* AppModel+Packs.swift in Sources */,
+				3839F6341E3F910E78468DE8 /* AppModel.swift in Sources */,
+				6A8AA00D5E4CE56D2C56CE18 /* ClassAndNoteControls.swift in Sources */,
+				ABE573CC5D68838EC6030DEF /* ClassPreferences.swift in Sources */,
+				3B80BEC3C07E2D278EA59B10 /* ContextSaving.swift in Sources */,
+				10566F112908A9BA4F6393C7 /* CustomMixPreferences.swift in Sources */,
+				FDB46D63E20FD2F0A384D4C3 /* CustomMixSheet.swift in Sources */,
+				3FDFAE2D26044E0D26654CA8 /* DashboardView.swift in Sources */,
+				39B19155196FF294D7C33E89 /* DeduplicationService.swift in Sources */,
+				D8CF4338DA2C24F3EB2FFE0F /* DeviceIdentity.swift in Sources */,
+				F44077D63DD35BC6C58BCB0A /* EventStore.swift in Sources */,
+				9DD04F3100BC0A490E92885F /* KaTeXAssets.swift in Sources */,
+				E610BD03F750A47662E08340 /* KeyExporterInstaller.swift in Sources */,
+				F2B0B8B4C513B5053925D492 /* KeyExporting.swift in Sources */,
+				A12906D382A60A7A3597289A /* KeyProblemStore.swift in Sources */,
+				DF72C5851C130DFCCEA50C07 /* KeyView.swift in Sources */,
+				B3584A07E6C13E2FFADA2F29 /* LibraryModels.swift in Sources */,
+				35EEE8DA13CC58C50AA2FAD0 /* LogModels.swift in Sources */,
+				A43296FA47598D8B28304BDF /* MacKeyExporter.swift in Sources */,
+				4D8D59B0A5496C9D8C298208 /* MacSessionExporter.swift in Sources */,
+				9D91D9C4EE28B025B61B9772 /* MacWorksheetExporter.swift in Sources */,
+				5A75CAFF3E602BBB44B7FAFC /* MarkdownSolutionView.swift in Sources */,
+				59723490656971C31AF252B3 /* MathDocument.swift in Sources */,
+				D84241A6530D19EA833E10C3 /* MathRenderer.swift in Sources */,
+				2439A4C228847AF2CD2F08A6 /* MathTextView.swift in Sources */,
+				FE55D880465989E0DE0EC293 /* PackImportService.swift in Sources */,
+				0140832BB3CA8145B5A6EF23 /* PersistenceController.swift in Sources */,
+				3BABCD814CD066837AAB866C /* PlatformClipboard.swift in Sources */,
+				223FB4D0257082839E92268C /* PracticeView.swift in Sources */,
+				B1E0544DE49F49FA5ACF5FCD /* RenderingTests.swift in Sources */,
+				59E9E42B7EDAC626D91572AE /* RootView.swift in Sources */,
+				846A638F826176DE5D39EE09 /* SessionExporterInstaller.swift in Sources */,
+				188FEEE83548707AF4FB7798 /* SessionExporting.swift in Sources */,
+				062D433DF7F995B09FF9F00E /* SessionsView.swift in Sources */,
+				9E2F54F0EE267DE140D8C98E /* SettingsView.swift in Sources */,
+				29370DE285F460FB6443948E /* StoreTests.swift in Sources */,
+				B72F803153E4FCF82ABAEBED /* SyncTests.swift in Sources */,
+				60115EC090EB34467A4A311E /* TestSupport.swift in Sources */,
+				7FAE2A20BA1C1622B1386CE1 /* WorksheetExporterInstaller.swift in Sources */,
+				C8C3F067221E7F582801151B /* WorksheetExporting.swift in Sources */,
+				222F7D1272BFDCEF106D1677 /* WorksheetStore.swift in Sources */,
+				2CD4F6C890FD3D9D27327F7A /* WorksheetsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -587,7 +771,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.12;
+				MARKETING_VERSION = 1.0.13;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -648,7 +832,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.12;
+				MARKETING_VERSION = 1.0.13;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -678,6 +862,46 @@
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jsglazer.MathPractice;
 				PRODUCT_NAME = MathPractice;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		72C1FD89A03F09956468918C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jsglazer.MathPracticeAppTests;
+				PRODUCT_NAME = MathPracticeAppTests;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		7D32CF4737B89A3A86B31B7B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jsglazer.MathPracticeAppTests;
+				PRODUCT_NAME = MathPracticeAppTests;
 				SDKROOT = macosx;
 				SWIFT_VERSION = 6.0;
 			};
@@ -791,6 +1015,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		F7E21BB2D567F4F195E6C56F /* Build configuration list for PBXNativeTarget "MathPracticeAppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				72C1FD89A03F09956468918C /* Debug */,
+				7D32CF4737B89A3A86B31B7B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -801,6 +1034,10 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		5CD816588F98EC01A939FB7A /* MathPracticeCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MathPracticeCore;
+		};
 		9E668DAE20A936EACB69F27F /* MathPracticeCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = MathPracticeCore;

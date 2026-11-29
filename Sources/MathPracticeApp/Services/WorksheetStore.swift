@@ -11,14 +11,21 @@ import SwiftData
 @MainActor
 final class WorksheetStore {
     private let context: ModelContext
+    private let save: ContextSave
 
-    init(context: ModelContext) {
+    init(context: ModelContext, save: @escaping ContextSave = ContextSaving.live) {
         self.context = context
+        self.save = save
     }
 
     /// Freezes and saves a worksheet. Call this before rendering anything.
     @discardableResult
-    func persist(name: String, problems: [GeneratedProblem], className: String? = nil, createdAt: Date = Date()) throws -> Worksheet {
+    func persist(
+        name: String,
+        problems: [GeneratedProblem],
+        className: String? = nil,
+        createdAt: Date = Date()
+    ) throws -> Worksheet {
         let worksheet = WorksheetBuilder.make(
             id: UUID(),
             name: name,
@@ -33,22 +40,21 @@ final class WorksheetStore {
             questionRecord.worksheet = record
             context.insert(questionRecord)
         }
-        try context.save()
+        try context.commit(using: save)
         return worksheet
     }
 
     /// Every saved worksheet, newest first.
-    func all() -> [Worksheet] {
+    func all() throws -> [Worksheet] {
         let descriptor = FetchDescriptor<WorksheetRecord>(
             sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
         )
-        let records = (try? context.fetch(descriptor)) ?? []
-        return records.compactMap(Self.worksheet(from:))
+        return try context.fetchOrThrow(descriptor).compactMap(Self.worksheet(from:))
     }
 
     /// Every worksheet's class tag, keyed by worksheet ID. Untagged worksheets are absent.
-    func classTags() -> [UUID: String] {
-        let records = (try? context.fetch(FetchDescriptor<WorksheetRecord>())) ?? []
+    func classTags() throws -> [UUID: String] {
+        let records = try context.fetchOrThrow(FetchDescriptor<WorksheetRecord>())
         var tags: [UUID: String] = [:]
         for record in records {
             if let className = record.className {
@@ -59,13 +65,13 @@ final class WorksheetStore {
     }
 
     /// Tags (or with `nil`, untags) a worksheet with the class its time counts toward.
-    func setClassTag(_ className: String?, for worksheetID: UUID) {
+    func setClassTag(_ className: String?, for worksheetID: UUID) throws {
         let descriptor = FetchDescriptor<WorksheetRecord>(predicate: #Predicate { $0.worksheetID == worksheetID })
         // CloudKit sync can briefly leave duplicates; tag every copy so they agree.
-        for record in (try? context.fetch(descriptor)) ?? [] {
+        for record in try context.fetchOrThrow(descriptor) {
             record.className = className
         }
-        try? context.save()
+        try context.commit(using: save)
     }
 
     static func worksheet(from record: WorksheetRecord) -> Worksheet? {

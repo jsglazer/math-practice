@@ -34,11 +34,26 @@ public enum SelectionFailure: Error, Hashable, Sendable {
 }
 
 /// Picks a topic, a sub-type, a difficulty and a template, then generates the problem.
+///
+/// Imported pack problems join the draw alongside the templates: a pack problem is a
+/// candidate exactly when its topic, sub-type and difficulty match what the request
+/// resolved to, so the topic/sub-type/difficulty filters (and custom mix, which is just a
+/// stream of such requests) apply to packs the same way they apply to templates.
 public struct ProblemSelector: Sendable {
     public let registry: TopicRegistry
+    /// Visible imported pack problems. Empty means template-only, exactly as before packs
+    /// were wired in — so a session seed replays the same sequence when no pack is installed.
+    public let packProblems: [GeneratedProblem]
 
-    public init(registry: TopicRegistry) {
+    public init(registry: TopicRegistry, packProblems: [GeneratedProblem] = []) {
         self.registry = registry
+        self.packProblems = packProblems
+    }
+
+    /// One entry in the draw: a template to generate from, or a fixed pack problem.
+    private enum Candidate {
+        case template(any ProblemTemplate)
+        case pack(GeneratedProblem)
     }
 
     /// Resolves a request into a concrete problem.
@@ -88,17 +103,38 @@ public struct ProblemSelector: Sendable {
         }
 
         let candidates = topic.templates(for: subTypeID, difficulty: difficulty)
-        // Falling back to the nearest band is better than refusing to pose a problem: a
-        // sub-type whose easiest template starts at 5 should still be practisable at 3.
-        let usable = candidates.isEmpty
-            ? nearestBand(in: topic, subType: subTypeID, difficulty: difficulty)
-            : candidates
-        guard let template = generator.drawElement(from: usable) else {
+        let packMatches = packProblems(for: key, difficulty: difficulty)
+
+        let usable: [Candidate]
+        if !candidates.isEmpty {
+            usable = candidates.map(Candidate.template) + packMatches.map(Candidate.pack)
+        } else if !packMatches.isEmpty {
+            // An exact-level pack problem beats a nearest-band template.
+            usable = packMatches.map(Candidate.pack)
+        } else {
+            // Falling back to the nearest band is better than refusing to pose a problem: a
+            // sub-type whose easiest template starts at 5 should still be practisable at 3.
+            usable = nearestBand(in: topic, subType: subTypeID, difficulty: difficulty).map(Candidate.template)
+        }
+        guard let picked = generator.drawElement(from: usable) else {
             throw SelectionFailure.noTemplateAvailable(key, difficulty: difficulty)
         }
 
+        // Drawn for pack problems too, so the generator advances the same way either way.
         let seed = generator.next()
-        return template.generate(topicID: topic.id, difficulty: difficulty, seed: seed)
+        switch picked {
+        case let .template(template):
+            return template.generate(topicID: topic.id, difficulty: difficulty, seed: seed)
+        case let .pack(problem):
+            return problem
+        }
+    }
+
+    /// The pack problems that satisfy `key` at exactly `difficulty`, in a stable order.
+    private func packProblems(for key: PracticeKey, difficulty: Int) -> [GeneratedProblem] {
+        packProblems
+            .filter { $0.topicID == key.topic && $0.subTypeID == key.subType && $0.difficulty == difficulty }
+            .sorted { $0.templateID.rawValue < $1.templateID.rawValue }
     }
 
     /// The templates for `subType` whose band starts closest to `difficulty`.

@@ -163,18 +163,27 @@ struct MathDocument: Hashable {
     /// one of these (e.g. a stray `$` or `%`) made KaTeX throw, which failed the whole
     /// render and left the exported PDF as the empty placeholder file `fileExporter` writes
     /// before the real bytes come back — a "corrupt", unopenable PDF.
-    private static func latexText(_ raw: String) -> String {
-        let escaped = raw
-            .replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "{", with: "\\{")
-            .replacingOccurrences(of: "}", with: "\\}")
-            .replacingOccurrences(of: "$", with: "\\$")
-            .replacingOccurrences(of: "&", with: "\\&")
-            .replacingOccurrences(of: "%", with: "\\%")
-            .replacingOccurrences(of: "#", with: "\\#")
-            .replacingOccurrences(of: "_", with: "\\_")
-            .replacingOccurrences(of: "~", with: "\\textasciitilde{}")
-            .replacingOccurrences(of: "^", with: "\\textasciicircum{}")
+    ///
+    /// Escaped one character at a time, so the braces a replacement introduces (`\textbackslash{}`)
+    /// are never themselves re-escaped. A backslash becomes `\textbackslash{}`: the old `\\`
+    /// is a line break inside `\text{}`, so a note's backslash printed as a break and vanished.
+    static func latexText(_ raw: String) -> String {
+        let escaped = raw.map { character -> String in
+            switch character {
+            case "\\": return "\\textbackslash{}"
+            case "{": return "\\{"
+            case "}": return "\\}"
+            case "$": return "\\$"
+            case "&": return "\\&"
+            case "%": return "\\%"
+            case "#": return "\\#"
+            case "_": return "\\_"
+            case "~": return "\\textasciitilde{}"
+            case "^": return "\\textasciicircum{}"
+            default: return String(character)
+            }
+        }
+        .joined()
         return "\\text{\(escaped)}"
     }
 
@@ -196,7 +205,9 @@ struct MathDocument: Hashable {
     ///
     /// KaTeX is invoked with `throwOnError: false` so one malformed block cannot prevent
     /// the page from ever signalling — a page that never signals would hang the export.
-    func html() -> String {
+    /// `renderToken` is echoed back in the completion message so the renderer can tell this
+    /// page's signal from a replaced page's.
+    func html(renderToken: Int = 0) -> String {
         let background = colorScheme == .dark ? "#1c1c1e" : "#ffffff"
         let foreground = colorScheme == .dark ? "#f2f2f7" : "#111111"
         let rule = colorScheme == .dark ? "#3a3a3c" : "#d8d8dc"
@@ -242,7 +253,10 @@ struct MathDocument: Hashable {
             .label { font-variant-numeric: tabular-nums; font-weight: 600; opacity: 0.85; min-width: 26px; }
             /* Math inside a label sits in running text, so it matches the label's size. */
             .label .math { display: inline-block; font-size: 1.05em; font-weight: 400; }
-            .math-scroll { flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+            .math-scroll {
+              flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden;
+              -webkit-overflow-scrolling: touch;
+            }
             .math { font-size: 19px; display: inline-block; }
             .working { flex-basis: 100%; height: \(workingSpace)px; border-bottom: 1px solid \(rule); }
             .katex-error { color: #c0392b; }
@@ -253,6 +267,7 @@ struct MathDocument: Hashable {
           \(header)
           \(body)
           <script>
+            window.mathPracticeRenderToken = \(renderToken);
             \(Self.renderScript)
           </script>
         </body>
@@ -268,6 +283,7 @@ struct MathDocument: Hashable {
       function signal(payload) {
         if (signalled) { return; }
         signalled = true;
+        payload.token = window.mathPracticeRenderToken;
         window.webkit.messageHandlers.\(MathRenderer.messageHandlerName).postMessage(payload);
       }
       try {

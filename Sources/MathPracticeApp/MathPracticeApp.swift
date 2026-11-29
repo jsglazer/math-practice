@@ -43,10 +43,11 @@ private final class LaunchState {
     init() {
         do {
             let container = try Persistence.makeContainer()
-            let model = AppModel(
-                context: container.mainContext,
-                deviceID: DeviceID(DeviceIdentity.current())
-            )
+            let context = container.mainContext
+            let identifier = DeviceIdentity.current { candidate in
+                try? EventStore.eventCount(in: context, deviceIdentifier: candidate)
+            }
+            let model = AppModel(context: context, deviceID: DeviceID(identifier))
             outcome = .ready(model, container)
         } catch {
             outcome = .failed(error.localizedDescription)

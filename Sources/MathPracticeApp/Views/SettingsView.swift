@@ -85,8 +85,10 @@ struct SettingsView: View {
                     LabeledContent("Events in log", value: "\(model.events.count)")
                     LabeledContent("Duplicates removed", value: "\(duplicatesRemoved)")
                     Button("Run deduplication now") {
-                        model.deduplication.runPass()
-                        model.reload()
+                        model.runDeduplicationNow()
+                    }
+                    if let failure = model.deduplication.lastPassError {
+                        Text("Last pass failed: \(failure)").font(.caption).foregroundStyle(.red)
                     }
                 }
             }
@@ -124,7 +126,8 @@ private struct PackImportControl: View {
             .fileImporter(isPresented: $isPresented, allowedContentTypes: [.json]) { result in
                 switch result {
                 case let .success(url):
-                    message = model.importPack(at: url)
+                    message = "Importing…"
+                    Task { message = await model.importPack(at: url) }
                 case let .failure(error):
                     message = error.localizedDescription
                 }
@@ -175,7 +178,11 @@ private struct ClassesSettingsSection: View {
         } header: {
             Text("Classes")
         } footer: {
-            Text("Spell each class exactly as the Classes dashboard names it (its folder under ~/VaultSchar/Classes/<term>/). The Default class is what untagged practice counts toward on this device.")
+            Text("""
+            Spell each class exactly as the Classes dashboard names it (its folder under \
+            ~/VaultSchar/Classes/<term>/). The Default class is what untagged practice counts \
+            toward on this device.
+            """)
         }
     }
 

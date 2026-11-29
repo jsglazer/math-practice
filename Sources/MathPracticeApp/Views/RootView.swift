@@ -85,6 +85,11 @@ struct SelectionControls<Accessory: View>: View {
         self.accessory = accessory()
     }
 
+    private var customMixSummary: String {
+        let count = model.customMixSelectedKeys.count
+        return "\(count) sub-type\(count == 1 ? "" : "s") · Level \(model.customMixDifficulty)"
+    }
+
     var body: some View {
         @Bindable var model = model
         Group {
@@ -93,7 +98,7 @@ struct SelectionControls<Accessory: View>: View {
                     Text("Custom mix")
                     Button("Edit…") { showCustomMixSheet = true }
                     Button("Clear", role: .destructive) { model.clearCustomMix() }
-                    Text("\(model.customMixSelectedKeys.count) sub-type\(model.customMixSelectedKeys.count == 1 ? "" : "s") · Level \(model.customMixDifficulty)")
+                    Text(customMixSummary)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .fixedSize()

@@ -42,6 +42,19 @@ final class AppModel {
     private(set) var noteRecords: [KeyProblemRecord] = []
     /// Worksheet class tags by worksheet ID (synced on the record; untagged = absent).
     private(set) var worksheetClassTags: [UUID: String] = [:]
+    /// Visible imported pack problems — drawn alongside the templates by `ProblemSelector`.
+    private(set) var packProblems: [GeneratedProblem] = []
+    /// Every imported pack problem, hidden versions included, by template ID — so a session
+    /// entry worked from a since-superseded pack still regenerates.
+    private(set) var packProblemsByTemplate: [TemplateID: GeneratedProblem] = [:]
+    /// The progress matrix and session list, folded once per `reload()` rather than on
+    /// every view access.
+    private(set) var dashboard: DashboardMatrix = DashboardAggregator.aggregate(
+        events: [],
+        keys: [],
+        ladder: DifficultyLadder.fold([])
+    )
+    private(set) var sessions: [PracticeSession] = []
 
     // MARK: Classes and ActivityWatch (local preferences — never the event log or CloudKit)
 
@@ -87,14 +100,15 @@ final class AppModel {
         registry: TopicRegistry = .standard,
         context: ModelContext,
         deviceID: DeviceID,
-        sessionSeed: UInt64 = UInt64.random(in: UInt64.min...UInt64.max)
+        sessionSeed: UInt64 = UInt64.random(in: UInt64.min...UInt64.max),
+        save: @escaping ContextSave = ContextSaving.live
     ) {
         self.registry = registry
-        self.eventStore = EventStore(context: context, deviceID: deviceID)
-        self.worksheetStore = WorksheetStore(context: context)
-        self.keyProblemStore = KeyProblemStore(context: context)
-        self.packImportService = PackImportService(context: context, registry: registry)
-        self.deduplication = DeduplicationService(context: context)
+        self.eventStore = EventStore(context: context, deviceID: deviceID, save: save)
+        self.worksheetStore = WorksheetStore(context: context, save: save)
+        self.keyProblemStore = KeyProblemStore(context: context, save: save)
+        self.packImportService = PackImportService(context: context, registry: registry, save: save)
+        self.deduplication = DeduplicationService(context: context, save: save)
         self.worksheetExporter = WorksheetExporterInstaller.make()
         self.sessionExporter = SessionExporterInstaller.make()
         self.keyExporter = KeyExporterInstaller.make()
@@ -109,6 +123,11 @@ final class AppModel {
         self.sessionClassTag = ClassPreferences.loadSessionClass()
         self.activityWatchEnabled = ClassPreferences.loadActivityWatchEnabled()
         self.activityWatchServer = ClassPreferences.loadActivityWatchServer()
+        // Records synced in from another device become visible on a remote change; re-read
+        // them then, rather than waiting for the next local action to trigger a reload.
+        deduplication.onRemoteChangeProcessed = { [weak self] in
+            self?.reloadAfterSync()
+        }
     }
 
     // MARK: - Lifecycle
@@ -123,14 +142,68 @@ final class AppModel {
         )
     }
 
-    /// Re-reads the stream and recomputes everything derived from it.
-    func reload() {
-        events = eventStore.allEvents()
-        ladder = DifficultyLadder.fold(events)
-        worksheets = worksheetStore.all()
-        keyProblems = keyProblemStore.all()
-        noteRecords = keyProblemStore.allRecords()
-        worksheetClassTags = worksheetStore.classTags()
+    /// Re-reads the stream and recomputes everything derived from it. All reads happen
+    /// before anything is assigned, so a failed read leaves the previous state intact (and
+    /// says so in `lastError`) instead of blanking the screen.
+    @discardableResult
+    func reload() -> Bool {
+        do {
+            let events = try eventStore.allEvents()
+            let worksheets = try worksheetStore.all()
+            let keyProblems = try keyProblemStore.all()
+            let noteRecords = try keyProblemStore.allRecords()
+            let worksheetClassTags = try worksheetStore.classTags()
+            let packProblems = try packImportService.visibleProblems()
+            let allPackProblems = try packImportService.problems(includingHidden: true)
+
+            self.events = events
+            ladder = DifficultyLadder.fold(events)
+            dashboard = DashboardAggregator.aggregate(events: events, keys: practiceKeys, ladder: ladder)
+            sessions = SessionAggregator.sessions(from: events)
+            self.worksheets = worksheets
+            self.keyProblems = keyProblems
+            self.noteRecords = noteRecords
+            self.worksheetClassTags = worksheetClassTags
+            self.packProblems = packProblems
+            packProblemsByTemplate = Dictionary(
+                allPackProblems.map { ($0.templateID, $0) },
+                uniquingKeysWith: { first, _ in first }
+            )
+            return true
+        } catch {
+            lastError = error.localizedDescription
+            return false
+        }
+    }
+
+    /// After a remote-change dedup pass: reload, and surface a failed pass.
+    private func reloadAfterSync() {
+        reload()
+        if let failure = deduplication.lastPassError {
+            lastError = "Sync clean-up failed: \(failure)"
+        }
+    }
+
+    /// The Settings "Run deduplication now" button.
+    func runDeduplicationNow() {
+        deduplication.runPassReportingErrors()
+        reloadAfterSync()
+    }
+
+    /// Runs a store write, turning a failure into `lastError`. Returns whether it succeeded.
+    private func attempt(_ failure: String, _ write: () throws -> Void) -> Bool {
+        do {
+            try write()
+            return true
+        } catch {
+            lastError = "\(failure): \(error.localizedDescription)"
+            return false
+        }
+    }
+
+    /// The selector every problem is drawn through — templates plus visible pack problems.
+    private var selector: ProblemSelector {
+        ProblemSelector(registry: registry, packProblems: packProblems)
     }
 
     // MARK: - Derived views
@@ -138,37 +211,6 @@ final class AppModel {
     var configuration: LadderConfiguration { ladder.configuration }
 
     var practiceKeys: [PracticeKey] { registry.practiceKeys }
-
-    var dashboard: DashboardMatrix {
-        DashboardAggregator.aggregate(events: events, keys: practiceKeys, ladder: ladder)
-    }
-
-    var sessions: [PracticeSession] {
-        SessionAggregator.sessions(from: events)
-    }
-
-    /// Regenerates the exact problem instance `entry` was posed with, when enough was
-    /// captured to do so — `nil` for entries logged before problems carried a `seed`.
-    func regenerate(_ entry: SessionEntry) -> GeneratedProblem? {
-        guard let templateID = entry.templateID,
-              let key = entry.key,
-              let difficulty = entry.difficulty,
-              let seed = entry.seed,
-              let resolved = registry.resolve(templateID) else { return nil }
-        return resolved.template.generate(topicID: key.topic, difficulty: difficulty, seed: seed)
-    }
-
-    var subTypesForSelectedTopic: [SubType] {
-        guard let selectedTopic, let topic = registry.topic(selectedTopic) else { return [] }
-        return topic.subTypes
-    }
-
-    /// The level the ladder would pose next for the current selection.
-    var effectiveDifficulty: Int {
-        guard useAdaptiveDifficulty else { return chosenDifficulty }
-        guard let topic = selectedTopic, let subType = selectedSubType else { return chosenDifficulty }
-        return ladder.level(for: PracticeKey(topic: topic, subType: subType))
-    }
 
     // MARK: - Practice loop
 
@@ -189,7 +231,7 @@ final class AppModel {
 
     /// Sorted so a session seed still replays the same problem sequence — `Set` iteration
     /// order is not guaranteed stable across runs.
-    private var sortedCustomMixKeys: [PracticeKey] {
+    var sortedCustomMixKeys: [PracticeKey] {
         customMixSelectedKeys.sorted {
             ($0.topic.rawValue, $0.subType.rawValue) < ($1.topic.rawValue, $1.subType.rawValue)
         }
@@ -223,8 +265,7 @@ final class AppModel {
 
     func nextProblem() {
         do {
-            currentProblem = try ProblemSelector(registry: registry)
-                .next(nextPracticeRequest(), ladder: ladder, using: &generator)
+            currentProblem = try selector.next(nextPracticeRequest(), ladder: ladder, using: &generator)
             revealState = RevealState()
             revealedAnswer = nil
             revealedSteps = []
@@ -278,10 +319,14 @@ final class AppModel {
         return revealState.answerShown || revealState.stepsShown < currentProblem.steps.count
     }
 
-    /// Records the self-reported result and moves on. Correctness is never computed.
+    /// Records the self-reported result and moves on. Correctness is never computed. If the
+    /// save fails the problem stays on screen with the error, so the attempt can be recorded
+    /// again rather than silently dropped from the log.
     func record(_ outcome: AttemptOutcome) {
         guard let currentProblem else { return }
-        eventStore.recordAttempt(outcome, problem: currentProblem)
+        guard attempt("The attempt was not saved", {
+            try eventStore.recordAttempt(outcome, problem: currentProblem)
+        }) else { return }
         reload()
         nextProblem()
     }
@@ -290,46 +335,36 @@ final class AppModel {
     func skip(note: String?) {
         guard let currentProblem else { return }
         let trimmed = note?.trimmingCharacters(in: .whitespacesAndNewlines)
-        eventStore.recordSkip(problem: currentProblem, note: trimmed?.isEmpty == false ? trimmed : nil)
+        guard attempt("The skip was not saved", {
+            try eventStore.recordSkip(problem: currentProblem, note: trimmed?.isEmpty == false ? trimmed : nil)
+        }) else { return }
         reload()
         nextProblem()
     }
 
     // MARK: - Key problems
 
-    /// Reads `keyProblems` — the in-memory, `@Observable`-tracked cache — rather than hitting
-    /// `keyProblemStore` directly. A SwiftData fetch isn't an observable property access, so a
-    /// view that only ever called into the store here would never be told to re-render when a
-    /// flag changed: the star would silently go stale until something unrelated forced a redraw.
-    func isKey(_ problemID: String?) -> Bool {
-        guard let problemID else { return false }
-        return keyProblems.contains { $0.problemID == problemID }
-    }
-
-    /// A problem's note, whether or not it's starred Key.
-    func keyNote(for problemID: String) -> String? {
-        noteRecords.first { $0.problemID == problemID }?.note
-    }
-
     /// Flags `problem` if it isn't already Key, or un-flags it if it is. Un-flagging keeps
     /// any note that was taken on it — only the star comes off.
     func toggleKey(for problem: GeneratedProblem) {
-        if keyProblemStore.isFlagged(problem.problemID) {
-            keyProblemStore.unflag(problem.problemID)
-        } else {
-            keyProblemStore.flag(problem)
+        _ = attempt("The Key star was not saved") {
+            if try keyProblemStore.isFlagged(problem.problemID) {
+                try keyProblemStore.unflag(problem.problemID)
+            } else {
+                try keyProblemStore.flag(problem)
+            }
         }
         reload()
     }
 
     /// Saves a note against `problem`, whether or not it's starred Key.
     func setNote(_ note: String, for problem: GeneratedProblem) {
-        keyProblemStore.setNote(note, for: problem)
+        _ = attempt("The note was not saved") { try keyProblemStore.setNote(note, for: problem) }
         reload()
     }
 
     func removeKey(_ problemID: String) {
-        keyProblemStore.unflag(problemID)
+        _ = attempt("The Key star was not removed") { try keyProblemStore.unflag(problemID) }
         reload()
     }
 
@@ -337,12 +372,14 @@ final class AppModel {
 
     func updateConfiguration(_ configuration: LadderConfiguration) {
         guard configuration.clamped != ladder.configuration else { return }
-        eventStore.recordLadderConfiguration(configuration)
+        _ = attempt("The ladder settings were not saved") {
+            try eventStore.recordLadderConfiguration(configuration)
+        }
         reload()
     }
 
     func pinLevel(_ level: Int, for key: PracticeKey) {
-        eventStore.recordManualLevel(level, for: key)
+        _ = attempt("The pinned level was not saved") { try eventStore.recordManualLevel(level, for: key) }
         reload()
     }
 
@@ -351,7 +388,7 @@ final class AppModel {
     /// Freezes a worksheet. Always called before any rendering: the PDF reads the record.
     @discardableResult
     func createWorksheet(name: String, questionCount: Int, className: String? = nil) -> Worksheet? {
-        let selector = ProblemSelector(registry: registry)
+        let selector = self.selector
         do {
             let problems = try (0..<questionCount).map { _ in
                 try selector.next(nextPracticeRequest(), ladder: ladder, using: &generator)
@@ -377,7 +414,10 @@ final class AppModel {
 
     func recordWorksheetResults(_ worksheet: Worksheet, outcomes: [Int: AttemptOutcome]) {
         guard !outcomes.isEmpty else { return }
-        eventStore.recordWorksheetSelfReport(worksheet: worksheet, outcomes: outcomes)
+        guard attempt("The worksheet results were not saved", {
+            try eventStore.recordWorksheetSelfReport(worksheet: worksheet, outcomes: outcomes)
+        }) else { return }
+        lastError = nil
         reload()
     }
 
@@ -409,12 +449,8 @@ final class AppModel {
 
     // MARK: - Classes
 
-    func worksheetClassTag(_ worksheetID: UUID) -> String? {
-        worksheetClassTags[worksheetID]
-    }
-
     func setWorksheetClassTag(_ className: String?, for worksheetID: UUID) {
-        worksheetStore.setClassTag(className, for: worksheetID)
+        _ = attempt("The class tag was not saved") { try worksheetStore.setClassTag(className, for: worksheetID) }
         reload()
     }
 
@@ -452,55 +488,5 @@ final class AppModel {
         let trimmed = server.trimmingCharacters(in: .whitespacesAndNewlines)
         activityWatchServer = trimmed.isEmpty ? ActivityWatchAPI.defaultServer : trimmed
         ClassPreferences.saveActivityWatchServer(activityWatchServer)
-    }
-
-    /// The class the work on screen counts toward right now.
-    var activeClassName: String {
-        let worksheetTag = activeTab == .worksheets ? openWorksheetID.flatMap(worksheetClassTag) : nil
-        return ActivityClass.resolve(worksheetTag: worksheetTag, sessionTag: sessionClassTag, defaultClass: defaultClassName)
-    }
-
-    /// What the ActivityWatch heartbeat reports for the screen as it is now.
-    var activityContext: ActivityContext {
-        let selection: ActivityContextBuilder.Selection
-        let level: Int
-        if customMixEnabled {
-            selection = .customMix(subtypes: sortedCustomMixKeys.map { registry.displayName(for: $0) })
-            level = customMixDifficulty
-        } else {
-            let topic = selectedTopic.flatMap { registry.topic($0) }
-            let subType = selectedSubType.flatMap { id in topic?.subTypes.first { $0.id == id } }
-            selection = .pickers(topic: topic?.displayName, subtype: subType?.displayName)
-            level = effectiveDifficulty
-        }
-        return ActivityContextBuilder.make(
-            tab: activeTab,
-            selection: selection,
-            level: level,
-            problemID: activeTab == .practice ? currentProblem?.problemID : nil,
-            className: activeClassName
-        )
-    }
-
-    // MARK: - Packs
-
-    func importPack(at url: URL) -> String {
-        do {
-            let result = try packImportService.importPack(at: url)
-            reload()
-            switch result {
-            case let .installed(identifier, version, problems):
-                return "Imported \(identifier) v\(version) — \(problems) problems."
-            case let .superseded(identifier, version, problems, hidden):
-                let hiddenText = hidden.map(String.init).joined(separator: ", ")
-                return "Imported \(identifier) v\(version) — \(problems) problems. Hid v\(hiddenText)."
-            case let .alreadyInstalled(identifier, version):
-                return "\(identifier) v\(version) is already installed."
-            case let .refusedOlderVersion(identifier, installedVersion):
-                return "Refused: \(identifier) v\(installedVersion) is already installed."
-            }
-        } catch {
-            return error.localizedDescription
-        }
     }
 }

@@ -15,7 +15,7 @@ options:
 
 settings:
   base:
-    MARKETING_VERSION: "1.0.12"
+    MARKETING_VERSION: "1.0.13"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: "PWGXN26URQ"
     SWIFT_VERSION: "6.0"
@@ -45,6 +45,9 @@ targets:
     dependencies:
       - package: MathPracticeCore
         product: MathPracticeCore
+    scheme:
+      testTargets:
+        - MathPracticeAppTests
     settings:
       base:
         PRODUCT_NAME: MathPractice
@@ -59,6 +62,37 @@ targets:
         SWIFT_VERSION: "6.0"
         COMBINE_HIDPI_IMAGES: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+
+  # The app shell's own tests: SwiftData stores against in-memory containers, pack import,
+  # the dedup pass, AppModel wiring and the KaTeX renderer. Not hosted — the shell's sources
+  # are compiled straight into the bundle (all but the `@main` entry point), so running the
+  # tests never launches the app or opens the user's CloudKit-backed store.
+  MathPracticeAppTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: Sources/MathPracticeApp
+        excludes:
+          - "MathPracticeApp.swift"
+          - "Export/iOS/**"
+          - "ActivityWatch/iOS/**"
+          - "Resources/**"
+          - "Assets.xcassets"
+      - path: Sources/MathPracticeApp/Resources/katex
+        type: folder
+        buildPhase: resources
+      - path: Tests/MathPracticeAppTests
+    dependencies:
+      - package: MathPracticeCore
+        product: MathPracticeCore
+    settings:
+      base:
+        PRODUCT_NAME: MathPracticeAppTests
+        PRODUCT_BUNDLE_IDENTIFIER: com.jsglazer.MathPracticeAppTests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: "6.0"
 
   MathPractice-iOS:
     name: MathPractice-iOS

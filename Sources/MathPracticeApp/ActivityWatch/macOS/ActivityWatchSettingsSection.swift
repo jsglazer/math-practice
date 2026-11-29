@@ -26,7 +26,11 @@ struct ActivityWatchSettingsSection: View {
         } header: {
             Text("ActivityWatch")
         } footer: {
-            Text("While MathPractice is the active app, it reports the class, tab, topic, sub-type, level, problem ID and mode every 30 s and whenever they change. Nothing is sent when ActivityWatch isn't running.")
+            Text("""
+            While MathPractice is the active app, it reports the class, tab, topic, sub-type, \
+            level, problem ID and mode every 30 s and whenever they change. Nothing is sent \
+            when ActivityWatch isn't running.
+            """)
         }
         .onAppear { serverDraft = model.activityWatchServer }
     }
