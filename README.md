@@ -52,8 +52,11 @@ The design dissolves the conflict rather than resolving it:
 
 - **The attempt log is a strictly append-only event stream.** Attempts, worksheet self-reports, manual difficulty overrides, and ladder-threshold changes are all events in that one stream. Nothing is ever mutated or deleted after insert.
 - **The difficulty level is never stored.** It is computed as a pure, order-independent fold over the event stream, sorted into one total order — `(timestamp, deviceID, eventID)` — that every device agrees on. A synced *mutable* level is the one value two offline devices could legitimately disagree about, so there isn't one.
-- **Uniqueness is a value, not a constraint.** SwiftData with CloudKit cannot express a unique constraint, so every syncable record carries a `dedupeKey`: a deterministic digest of its logical identity. A dedup pass runs on every remote change and collapses duplicates.
+- **Uniqueness is a value, not a constraint.** SwiftData with CloudKit cannot express a unique constraint, so every syncable record carries a `dedupeKey`: a deterministic digest of its logical identity. A dedup pass runs on every remote change and collapses duplicates. The app then reloads, so records synced in from another device (and the difficulty level folded from them) appear straight away instead of waiting for the next local action.
 - **Dedup resolution is order-independent.** The survivor is the record with the earliest `createdAt`, ties broken by the lexicographically smallest UUID string — deliberately *not* wall-clock last-writer-wins, which is not order-independent and lets two devices keep different survivors from the same data.
+- **Annotations merge, they don't race.** If the same problem is starred or noted on two devices before they sync, the surviving Key record takes the star if either copy had it and keeps every distinct note, so neither device's note is lost to the tiebreak.
+- **Device identity stays unique.** An event's identity is `(kind, deviceID, ordinal)`. The device ID is recorded with a fingerprint of the hardware it was minted on, and is re-minted after a restore or migration to new hardware, or when the local store holds no events under it (a reset store). That way two genuine events can't share a key.
+- **A failed save is never silent.** Every write either saves or rolls back and reports the error. An attempt that couldn't be saved stays on screen so it can be recorded again, and a pack import whose save fails changes nothing.
 - **Two stores, two containers.** `Library` holds the read-mostly imported packs; `Log` holds the write-heavy event stream. Disjoint model sets, separate iCloud containers.
 
 ## Correctness
@@ -99,7 +102,7 @@ Step labels are typeset, not just the expressions beside them. A step that names
 
 Maths is typeset by **KaTeX 0.16.22**, bundled locally — the engine, the stylesheet and all twenty `woff2` faces ship inside the app and are served to the web view over a private URL scheme. The rendering path makes no network request of any kind.
 
-PDF export is gated on a callback: the page posts a completion message once `katex.render` has run over every block *and* `document.fonts.ready` has resolved, and that message resolves the single continuation the exporter awaits. There is exactly one such await point in the codebase — not a timeout, and not a polling loop, either of which would be a race dressed up as a fix.
+PDF export is gated on a callback: the page posts a completion message once `katex.render` has run over every block *and* `document.fonts.ready` has resolved, and that message resolves the single continuation the exporter awaits. There is exactly one such await point in the codebase — not a timeout, and not a polling loop, either of which would be a race dressed up as a fix. Each page echoes a per-render token in that message, so a late signal from a page that has since been replaced is ignored. If the web content process dies mid-render, the render fails with an error rather than leaving an export waiting forever. Renderers hold no reference cycle with their web view, so each one is freed as soon as its view or export is done.
 
 ## Building
 
