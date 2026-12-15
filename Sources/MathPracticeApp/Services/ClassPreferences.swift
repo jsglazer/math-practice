@@ -19,7 +19,9 @@ enum ClassPreferences {
 
     /// The classes offered in every class picker, pre-filled on first launch.
     static func loadClassNames() -> [String] {
-        (defaults.array(forKey: classNamesKey) as? [String]) ?? ActivityClass.seedClassNames
+        ((defaults.array(forKey: classNamesKey) as? [String]) ?? ActivityClass.seedClassNames)
+            .map(ActivityClass.canonical)
+            .reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
     }
 
     static func saveClassNames(_ names: [String]) {
@@ -28,7 +30,7 @@ enum ClassPreferences {
 
     /// The class untagged work counts toward on this device. `""` means no class.
     static func loadDefaultClass() -> String {
-        defaults.string(forKey: defaultClassKey) ?? ActivityClass.defaultClassName
+        defaults.string(forKey: defaultClassKey).map(ActivityClass.canonical) ?? ActivityClass.defaultClassName
     }
 
     static func saveDefaultClass(_ name: String) {
@@ -37,7 +39,7 @@ enum ClassPreferences {
 
     /// The Practice tab's class tag: `nil` = use the Default class, `""` = no class.
     static func loadSessionClass() -> String? {
-        defaults.string(forKey: sessionClassKey)
+        defaults.string(forKey: sessionClassKey).map(ActivityClass.canonical)
     }
 
     static func saveSessionClass(_ tag: String?) {

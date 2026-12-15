@@ -170,7 +170,7 @@ private struct ClassesSettingsSection: View {
                 }
             }
             HStack {
-                TextField("Add a class", text: $newClass, prompt: Text("Econ - PUBP 720"))
+                TextField("Add a class", text: $newClass, prompt: Text("Econ-PUBP-720"))
                     .onSubmit(add)
                 Button("Add", action: add)
                     .disabled(newClass.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

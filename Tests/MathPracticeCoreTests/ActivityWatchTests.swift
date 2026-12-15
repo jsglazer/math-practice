@@ -11,7 +11,7 @@ struct ActivityWatchTests {
 
     func context(
         tab: ActivityTab = .practice,
-        className: String = "Data - POGO 511",
+        className: String = "Data-POGO-511",
         problem: String = "VYKYMF4C"
     ) -> ActivityContext {
         ActivityContextBuilder.make(
@@ -29,7 +29,7 @@ struct ActivityWatchTests {
     func payloadFields() {
         let data = context().data
         #expect(data == [
-            "class": "Data - POGO 511",
+            "class": "Data-POGO-511",
             "tab": "Practice",
             "topic": "Derivatives",
             "subtype": "Quotient rule",
@@ -65,7 +65,7 @@ struct ActivityWatchTests {
             selection: .customMix(subtypes: ["Derivatives · Chain rule", "Derivatives · Quotient rule"]),
             level: 4,
             problemID: nil,
-            className: "Econ - PUBP 720"
+            className: "Econ-PUBP-720"
         )
         #expect(ctx.data["topic"] == "custom mix")
         #expect(ctx.data["subtype"] == "Derivatives · Chain rule, Derivatives · Quotient rule")
@@ -101,14 +101,14 @@ struct ActivityWatchTests {
 
     @Test("Worksheet tag beats session tag beats default")
     func classResolution() {
-        #expect(ActivityClass.resolve(worksheetTag: "RD - POGO 801", sessionTag: "Econ - PUBP 720", defaultClass: "D") == "RD - POGO 801")
-        #expect(ActivityClass.resolve(worksheetTag: nil, sessionTag: "Econ - PUBP 720", defaultClass: "D") == "Econ - PUBP 720")
+        #expect(ActivityClass.resolve(worksheetTag: "RD-POGO-801", sessionTag: "Econ-PUBP-720", defaultClass: "D") == "RD-POGO-801")
+        #expect(ActivityClass.resolve(worksheetTag: nil, sessionTag: "Econ-PUBP-720", defaultClass: "D") == "Econ-PUBP-720")
         #expect(ActivityClass.resolve(worksheetTag: nil, sessionTag: nil, defaultClass: "D") == "D")
     }
 
     @Test("An explicit empty tag means no class and is not overridden")
     func explicitNoClass() {
-        #expect(ActivityClass.resolve(worksheetTag: "", sessionTag: "Econ - PUBP 720", defaultClass: "D") == "")
+        #expect(ActivityClass.resolve(worksheetTag: "", sessionTag: "Econ-PUBP-720", defaultClass: "D") == "")
         #expect(ActivityClass.resolve(worksheetTag: nil, sessionTag: "", defaultClass: "D") == "")
     }
 

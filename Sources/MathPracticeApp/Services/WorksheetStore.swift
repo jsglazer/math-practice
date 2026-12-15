@@ -58,7 +58,7 @@ final class WorksheetStore {
         var tags: [UUID: String] = [:]
         for record in records {
             if let className = record.className {
-                tags[record.worksheetID] = className
+                tags[record.worksheetID] = ActivityClass.canonical(className)
             }
         }
         return tags

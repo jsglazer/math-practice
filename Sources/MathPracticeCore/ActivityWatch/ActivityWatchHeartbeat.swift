@@ -128,10 +128,17 @@ public enum ActivityClass {
         return defaultClass
     }
 
+    /// `Data - POGO 511` (the spelling until 2026-12-15) → `Data-POGO-511`; any other name is unchanged.
+    public static func canonical(_ name: String) -> String {
+        name.replacingOccurrences(
+            of: #"^\s*(\w+) - ([A-Za-z]+) (\d+)\s*$"#, with: "$1-$2-$3", options: .regularExpression
+        )
+    }
+
     /// Pre-filled on first launch; must match the class folder names under
     /// `~/VaultSchar/Classes/<term>/`.
-    public static let defaultClassName = "Data - POGO 511"
-    public static let seedClassNames = ["Data - POGO 511", "Econ - PUBP 720", "RD - POGO 801"]
+    public static let defaultClassName = "Data-POGO-511"
+    public static let seedClassNames = ["Data-POGO-511", "Econ-PUBP-720", "RD-POGO-801"]
 }
 
 /// ActivityWatch REST shapes: bucket name, query strings and JSON bodies.
