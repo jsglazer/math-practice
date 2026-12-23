@@ -7,14 +7,13 @@
 
 import MathPracticeCore
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct WorksheetsView: View {
     @Environment(AppModel.self) private var model
 
     @State private var newName = ""
     @State private var questionCount = 10
-    @State private var pendingExport: Worksheet?
+    @State private var pdfExport: PDFExport?
     /// `nil` = untagged: counts toward the Practice tab's class, then the Default class.
     @State private var newClassTag: String?
 
@@ -34,7 +33,7 @@ struct WorksheetsView: View {
                         if let worksheet = model.createWorksheet(name: name, questionCount: questionCount, className: newClassTag) {
                             newName = ""
                             if model.worksheetExporter != nil {
-                                pendingExport = worksheet
+                                export(worksheet)
                             }
                         }
                     }
@@ -58,7 +57,7 @@ struct WorksheetsView: View {
                         }
                         .swipeActions(edge: .trailing) {
                             if model.worksheetExporter != nil {
-                                Button("Export PDF") { pendingExport = worksheet }
+                                Button("Export PDF") { export(worksheet) }
                             }
                         }
                     }
@@ -70,29 +69,16 @@ struct WorksheetsView: View {
             }
             .formStyle(.grouped)
             .navigationTitle("Worksheets")
-            .fileExporter(
-                isPresented: Binding(
-                    get: { pendingExport != nil },
-                    set: { if !$0 { pendingExport = nil } }
-                ),
-                document: PlaceholderPDFDocument(),
-                contentType: .pdf,
-                defaultFilename: pendingExport.flatMap { worksheet in
-                    model.worksheetExporter?.suggestedFilename(for: worksheet)
-                } ?? "Worksheet.pdf"
-            ) { result in
-                guard case let .success(url) = result, let worksheet = pendingExport else {
-                    pendingExport = nil
-                    return
-                }
-                pendingExport = nil
-                Task { await model.exportWorksheet(worksheet, to: url) }
-            }
+            .savesPDF(pdfExport, onFailure: model.reportExportFailure)
         }
     }
 }
 
 private extension WorksheetsView {
+    func export(_ worksheet: Worksheet) {
+        Task { pdfExport = await model.worksheetPDF(worksheet) }
+    }
+
     func subtitle(for worksheet: Worksheet) -> String {
         let stamp = worksheet.createdAt.formatted(date: .abbreviated, time: .shortened)
         var parts = ["\(worksheet.questions.count) questions", stamp]
@@ -100,20 +86,6 @@ private extension WorksheetsView {
             parts.append(tag.isEmpty ? "No class" : tag)
         }
         return parts.joined(separator: " · ")
-    }
-}
-
-/// `fileExporter` needs a document to name the destination; the real bytes are written by
-/// the exporter once KaTeX has signalled that the page is fully typeset.
-private struct PlaceholderPDFDocument: FileDocument {
-    static let readableContentTypes: [UTType] = [.pdf]
-
-    init() {}
-
-    init(configuration: ReadConfiguration) throws {}
-
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: Data())
     }
 }
 

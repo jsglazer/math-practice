@@ -161,8 +161,7 @@ struct MathDocument: Hashable {
     /// Wraps free-form user text (a Key note) as a KaTeX `\text{}` block, escaping every
     /// character LaTeX would otherwise read as a control sequence. A note with an unescaped
     /// one of these (e.g. a stray `$` or `%`) made KaTeX throw, which failed the whole
-    /// render and left the exported PDF as the empty placeholder file `fileExporter` writes
-    /// before the real bytes come back — a "corrupt", unopenable PDF.
+    /// export.
     ///
     /// Escaped one character at a time, so the braces a replacement introduces (`\textbackslash{}`)
     /// are never themselves re-escaped. A backslash becomes `\textbackslash{}`: the old `\\`
@@ -207,7 +206,10 @@ struct MathDocument: Hashable {
     /// the page from ever signalling — a page that never signals would hang the export.
     /// `renderToken` is echoed back in the completion message so the renderer can tell this
     /// page's signal from a replaced page's.
-    func html(renderToken: Int = 0) -> String {
+    ///
+    /// `awaitsFrame` must be false for a page that is never put in a window: WebKit suspends
+    /// `requestAnimationFrame` there, so waiting for a frame would mean never signalling.
+    func html(renderToken: Int = 0, awaitsFrame: Bool = true) -> String {
         let background = colorScheme == .dark ? "#1c1c1e" : "#ffffff"
         let foreground = colorScheme == .dark ? "#f2f2f7" : "#111111"
         let rule = colorScheme == .dark ? "#3a3a3c" : "#d8d8dc"
@@ -268,6 +270,7 @@ struct MathDocument: Hashable {
           \(body)
           <script>
             window.mathPracticeRenderToken = \(renderToken);
+            window.mathPracticeAwaitsFrame = \(awaitsFrame);
             \(Self.renderScript)
           </script>
         </body>
@@ -298,22 +301,51 @@ struct MathDocument: Hashable {
           });
           if (node.querySelector('.katex-error')) { failures.push(i); }
         }
+        // Reading a layout property forces layout now, which is what starts the font loads
+        // that `fonts.ready` then waits on, even when no frame is ever drawn.
+        void document.body.offsetHeight;
         // Wait for the bundled faces to be in place before saying the page is done:
         // measuring or printing mid-swap is what produces blank or reflowed output.
         var ready = document.fonts ? document.fonts.ready : Promise.resolve();
         ready.then(function () {
-          requestAnimationFrame(function () {
+          function finish() {
             // Measured after the fonts have swapped in, so the height matches what is
             // actually on screen rather than the pre-KaTeX fallback layout.
             var height = document.body.scrollHeight;
             signal({ status: 'rendered', count: nodes.length, failures: failures, height: height });
-          });
+          }
+          if (window.mathPracticeAwaitsFrame) { requestAnimationFrame(finish); } else { finish(); }
         });
       } catch (error) {
         signal({ status: 'failed', message: String(error) });
       }
     })();
     """
+
+    /// Lays a rendered page out for paper and evaluates to the number of sheets it needs. A
+    /// block that would straddle a page edge is pushed to the top of the next page, so no
+    /// expression is cut in half (unless it is taller than a whole page).
+    static func paginationScript(pageHeight: CGFloat, margin: CGFloat = 36) -> String {
+        """
+        (function () {
+          var pageHeight = \(pageHeight), margin = \(margin);
+          var blocks = document.querySelectorAll('.block');
+          var bottom = 0;
+          for (var i = 0; i < blocks.length; i++) {
+            var box = blocks[i].getBoundingClientRect();
+            var top = box.top + window.scrollY;
+            var page = Math.floor(top / pageHeight);
+            if (top + box.height > (page + 1) * pageHeight - margin && top > page * pageHeight + margin + 1) {
+              var spacer = document.createElement('div');
+              spacer.style.height = ((page + 1) * pageHeight + margin - top) + 'px';
+              blocks[i].parentNode.insertBefore(spacer, blocks[i]);
+            }
+            bottom = blocks[i].getBoundingClientRect().bottom + window.scrollY;
+          }
+          return Math.max(1, Math.ceil(bottom / pageHeight));
+        })();
+        """
+    }
 
     /// A label as HTML, typesetting any `$…$` spans inside it rather than printing them
     /// literally. Step titles name the term they act on ("Differentiate $x^{3}y^{3}$"), and

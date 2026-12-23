@@ -15,6 +15,7 @@
 //  guard rather than by convention.
 
 import Foundation
+import PDFKit
 import WebKit
 
 /// A web view that never traps vertical scrolling. Each `MathTextView` sizes itself to its
@@ -41,6 +42,8 @@ enum MathRenderError: Error, LocalizedError {
     case renderFailed(String)
     /// PDF generation was reached without a completed render. Should be unreachable.
     case notRendered
+    /// WebKit returned something that is not a usable PDF page.
+    case pdfFailed
     /// The renderer was torn down while a render was in flight.
     case cancelled
     /// The web content process died (e.g. under memory pressure) before the page signalled.
@@ -50,6 +53,7 @@ enum MathRenderError: Error, LocalizedError {
         switch self {
         case let .renderFailed(message): return "Maths rendering failed: \(message)"
         case .notRendered: return "The page had not finished rendering."
+        case .pdfFailed: return "The PDF pages could not be created."
         case .cancelled: return "Rendering was cancelled."
         case .webContentTerminated: return "The rendering process stopped unexpectedly. Please try again."
         }
@@ -75,6 +79,9 @@ final class MathRenderer: NSObject {
     /// Identifies the render in flight. Each page posts back the token it was built with, so
     /// a completion from a page this renderer has since replaced cannot resolve the new await.
     private(set) var renderToken = 0
+    /// Set while exporting. The export's web view is never in a window, where WebKit draws no
+    /// frames, so its page must not wait for one before signalling.
+    private var isExporting = false
 
     /// Whether a render is awaiting its completion message.
     var isRenderPending: Bool { continuation != nil }
@@ -116,25 +123,48 @@ final class MathRenderer: NSObject {
         finishPending(with: MathRenderError.cancelled)
         state = .rendering
         renderToken &+= 1
-        webView.loadHTMLString(document.html(renderToken: renderToken), baseURL: KaTeXAssets.baseURL)
+        webView.loadHTMLString(document.html(renderToken: renderToken, awaitsFrame: !isExporting), baseURL: KaTeXAssets.baseURL)
 
         return try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<CGFloat, any Error>) in
             self.continuation = continuation
         }
     }
 
-    /// Renders `document` and returns its PDF.
+    /// Renders `document` off screen and returns its PDF, one `pageSize` sheet per page.
     ///
     /// The render is awaited first, and the completed state is then re-checked, so
     /// `createPDF` can never be reached on a page KaTeX has not finished with.
-    func pdfData(
-        for document: MathDocument,
-        configuration: WKPDFConfiguration = WKPDFConfiguration()
-    ) async throws -> Data {
+    func pdfData(for document: MathDocument, pageSize: CGSize = MathRenderer.letterSize) async throws -> Data {
+        isExporting = true
+        defer { isExporting = false }
+        // The view starts with a zero frame; the page has to be laid out at paper width.
+        webView.frame = CGRect(origin: .zero, size: pageSize)
         _ = try await render(document)
         guard state == .rendered else { throw MathRenderError.notRendered }
-        return try await webView.pdf(configuration: configuration)
+
+        let script = MathDocument.paginationScript(pageHeight: pageSize.height)
+        guard let pageCount = try await webView.evaluateJavaScript(script) as? Int else {
+            throw MathRenderError.pdfFailed
+        }
+
+        // One capture is one PDF page, however tall, so each sheet is captured on its own.
+        let output = PDFDocument()
+        for index in 0..<pageCount {
+            let configuration = WKPDFConfiguration()
+            configuration.rect = CGRect(
+                origin: CGPoint(x: 0, y: CGFloat(index) * pageSize.height),
+                size: pageSize
+            )
+            let data = try await webView.pdf(configuration: configuration)
+            guard let page = PDFDocument(data: data)?.page(at: 0) else { throw MathRenderError.pdfFailed }
+            output.insert(page, at: index)
+        }
+        guard let data = output.dataRepresentation() else { throw MathRenderError.pdfFailed }
+        return data
     }
+
+    /// US Letter at 72dpi.
+    nonisolated static let letterSize = CGSize(width: 612, height: 792)
 
     private func finishPending(with error: (any Error)?, height: CGFloat = 0) {
         guard let pending = continuation else { return }

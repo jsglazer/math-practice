@@ -11,15 +11,15 @@
 import Foundation
 import MathPracticeCore
 
-/// Turns a persisted worksheet into a PDF on disk.
+/// Turns a persisted worksheet into a PDF.
 protocol WorksheetExporting: Sendable {
-    /// Renders `worksheet` and writes it to `url`.
+    /// Renders `worksheet` to PDF bytes.
     ///
     /// The worksheet must already be persisted before this is called: the PDF is rendered
     /// from the frozen record so the printed numbers and the in-app self-report rows are
     /// the same ordinals by construction.
     @MainActor
-    func export(worksheet: Worksheet, to url: URL) async throws
+    func pdf(worksheet: Worksheet) async throws -> Data
 
     /// A filename suggestion, e.g. "Derivs 0821.pdf".
     func suggestedFilename(for worksheet: Worksheet) -> String

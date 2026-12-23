@@ -6,10 +6,10 @@
 import Foundation
 import MathPracticeCore
 
-/// Turns every flagged Key problem into one PDF on disk.
+/// Turns every flagged Key problem into one PDF.
 protocol KeyExporting: Sendable {
     @MainActor
-    func export(keyProblems: [KeyProblemRecord], registry: TopicRegistry, to url: URL) async throws
+    func pdf(keyProblems: [KeyProblemRecord], registry: TopicRegistry) async throws -> Data
 }
 
 extension KeyExporting {

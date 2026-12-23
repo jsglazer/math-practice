@@ -402,14 +402,27 @@ final class AppModel {
         }
     }
 
-    func exportWorksheet(_ worksheet: Worksheet, to url: URL) async {
-        guard let worksheetExporter else { return }
-        do {
-            try await worksheetExporter.export(worksheet: worksheet, to: url)
-            lastError = nil
-        } catch {
-            lastError = error.localizedDescription
+    func worksheetPDF(_ worksheet: Worksheet) async -> PDFExport? {
+        guard let worksheetExporter else { return nil }
+        return await renderPDF(named: worksheetExporter.suggestedFilename(for: worksheet)) {
+            try await worksheetExporter.pdf(worksheet: worksheet)
         }
+    }
+
+    /// Runs one PDF render, turning a failure into `lastError` and no document.
+    private func renderPDF(named filename: String, _ render: () async throws -> Data) async -> PDFExport? {
+        do {
+            let export = PDFExport(data: try await render(), filename: filename)
+            lastError = nil
+            return export
+        } catch {
+            reportExportFailure(error)
+            return nil
+        }
+    }
+
+    func reportExportFailure(_ error: any Error) {
+        lastError = "The PDF was not exported: \(error.localizedDescription)"
     }
 
     func recordWorksheetResults(_ worksheet: Worksheet, outcomes: [Int: AttemptOutcome]) {
@@ -421,29 +434,17 @@ final class AppModel {
         reload()
     }
 
-    func exportSession(_ session: PracticeSession, detail: SessionExportDetail, to url: URL) async {
-        guard let sessionExporter else { return }
-        do {
-            try await sessionExporter.export(
-                session: session,
-                registry: registry,
-                detail: detail,
-                resolve: regenerate,
-                to: url
-            )
-            lastError = nil
-        } catch {
-            lastError = error.localizedDescription
+    func sessionPDF(_ session: PracticeSession, detail: SessionExportDetail) async -> PDFExport? {
+        guard let sessionExporter else { return nil }
+        return await renderPDF(named: sessionExporter.suggestedFilename(for: session)) {
+            try await sessionExporter.pdf(session: session, registry: registry, detail: detail, resolve: regenerate)
         }
     }
 
-    func exportKeyProblems(to url: URL) async {
-        guard let keyExporter else { return }
-        do {
-            try await keyExporter.export(keyProblems: keyProblems, registry: registry, to: url)
-            lastError = nil
-        } catch {
-            lastError = error.localizedDescription
+    func keyProblemsPDF() async -> PDFExport? {
+        guard let keyExporter else { return nil }
+        return await renderPDF(named: keyExporter.suggestedFilename) {
+            try await keyExporter.pdf(keyProblems: keyProblems, registry: registry)
         }
     }
 

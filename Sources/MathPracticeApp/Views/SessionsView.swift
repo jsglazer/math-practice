@@ -5,7 +5,6 @@
 
 import MathPracticeCore
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct SessionsView: View {
     @Environment(AppModel.self) private var model
@@ -60,12 +59,17 @@ private struct SessionDetailView: View {
     @Environment(AppModel.self) private var model
     let session: PracticeSession
 
-    @State private var pendingExportDetail: SessionExportDetail?
+    @State private var pdfExport: PDFExport?
     @State private var noteDrafts: [String: String] = [:]
 
     var body: some View {
-        List(session.entries) { entry in
-            SessionEntryRow(entry: entry, noteDrafts: $noteDrafts)
+        List {
+            if let error = model.lastError {
+                Text(error).foregroundStyle(.red)
+            }
+            ForEach(session.entries) { entry in
+                SessionEntryRow(entry: entry, noteDrafts: $noteDrafts)
+            }
         }
         .navigationTitle(Text(session.startedAt, style: .date))
         .toolbar {
@@ -73,28 +77,15 @@ private struct SessionDetailView: View {
                 ToolbarItem(placement: .primaryAction) {
                     Menu("Export PDF", systemImage: "square.and.arrow.up") {
                         ForEach(SessionExportDetail.allCases) { detail in
-                            Button(detail.displayName) { pendingExportDetail = detail }
+                            Button(detail.displayName) {
+                                Task { pdfExport = await model.sessionPDF(session, detail: detail) }
+                            }
                         }
                     }
                 }
             }
         }
-        .fileExporter(
-            isPresented: Binding(
-                get: { pendingExportDetail != nil },
-                set: { if !$0 { pendingExportDetail = nil } }
-            ),
-            document: SessionPDFDocument(),
-            contentType: .pdf,
-            defaultFilename: model.sessionExporter?.suggestedFilename(for: session) ?? "Session.pdf"
-        ) { result in
-            guard case let .success(url) = result, let detail = pendingExportDetail else {
-                pendingExportDetail = nil
-                return
-            }
-            pendingExportDetail = nil
-            Task { await model.exportSession(session, detail: detail, to: url) }
-        }
+        .savesPDF(pdfExport, onFailure: model.reportExportFailure)
     }
 }
 
@@ -224,20 +215,5 @@ private struct SessionEntryRow: View {
         }
         .font(.caption2)
         .labelStyle(.titleAndIcon)
-    }
-}
-
-/// `fileExporter` needs a document to name the destination; the real bytes are written by
-/// the exporter once KaTeX has signalled that the page is fully typeset — see `WorksheetsView`'s
-/// `PlaceholderPDFDocument`, which this mirrors for sessions.
-private struct SessionPDFDocument: FileDocument {
-    static let readableContentTypes: [UTType] = [.pdf]
-
-    init() {}
-
-    init(configuration: ReadConfiguration) throws {}
-
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: Data())
     }
 }

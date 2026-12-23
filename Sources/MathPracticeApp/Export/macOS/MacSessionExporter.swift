@@ -4,26 +4,16 @@
 
 import Foundation
 import MathPracticeCore
-import WebKit
 
 struct MacSessionExporter: SessionExporting {
-    /// US Letter at 72dpi — matches `MacWorksheetExporter`.
-    private static let pageRect = CGRect(x: 0, y: 0, width: 612, height: 792)
-
     @MainActor
-    func export(
+    func pdf(
         session: PracticeSession,
         registry: TopicRegistry,
         detail: SessionExportDetail,
-        resolve: (SessionEntry) -> GeneratedProblem?,
-        to url: URL
-    ) async throws {
+        resolve: (SessionEntry) -> GeneratedProblem?
+    ) async throws -> Data {
         let document = MathDocument.session(session, registry: registry, detail: detail, resolve: resolve)
-        let renderer = MathRenderer()
-        let configuration = WKPDFConfiguration()
-        configuration.rect = Self.pageRect
-
-        let data = try await renderer.pdfData(for: document, configuration: configuration)
-        try data.write(to: url, options: .atomic)
+        return try await MathRenderer().pdfData(for: document)
     }
 }

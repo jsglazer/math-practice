@@ -42,19 +42,18 @@ enum SessionExportDetail: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// Turns a past practice session into a PDF on disk.
+/// Turns a past practice session into a PDF.
 protocol SessionExporting: Sendable {
-    /// Renders `session` and writes it to `url`. `resolve` regenerates the exact problem
+    /// Renders `session` to PDF bytes. `resolve` regenerates the exact problem
     /// instance an entry was posed with, or returns `nil` when the entry predates seed
     /// capture — the document still renders, printing a placeholder for that entry.
     @MainActor
-    func export(
+    func pdf(
         session: PracticeSession,
         registry: TopicRegistry,
         detail: SessionExportDetail,
-        resolve: (SessionEntry) -> GeneratedProblem?,
-        to url: URL
-    ) async throws
+        resolve: (SessionEntry) -> GeneratedProblem?
+    ) async throws -> Data
 
     /// A filename suggestion, e.g. "Session 2026-08-22.pdf".
     func suggestedFilename(for session: PracticeSession) -> String

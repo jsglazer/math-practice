@@ -4,20 +4,11 @@
 
 import Foundation
 import MathPracticeCore
-import WebKit
 
 struct MacKeyExporter: KeyExporting {
-    /// US Letter at 72dpi — matches `MacSessionExporter` and `MacWorksheetExporter`.
-    private static let pageRect = CGRect(x: 0, y: 0, width: 612, height: 792)
-
     @MainActor
-    func export(keyProblems: [KeyProblemRecord], registry: TopicRegistry, to url: URL) async throws {
+    func pdf(keyProblems: [KeyProblemRecord], registry: TopicRegistry) async throws -> Data {
         let document = MathDocument.keyProblems(keyProblems, registry: registry)
-        let renderer = MathRenderer()
-        let configuration = WKPDFConfiguration()
-        configuration.rect = Self.pageRect
-
-        let data = try await renderer.pdfData(for: document, configuration: configuration)
-        try data.write(to: url, options: .atomic)
+        return try await MathRenderer().pdfData(for: document)
     }
 }

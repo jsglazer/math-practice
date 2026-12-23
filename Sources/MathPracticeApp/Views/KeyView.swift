@@ -3,7 +3,6 @@
 
 import MathPracticeCore
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct KeyView: View {
     @Environment(AppModel.self) private var model
@@ -12,11 +11,14 @@ struct KeyView: View {
     /// slip of the star doesn't remove anything until there's been a chance to undo it.
     @State private var pendingUnstar: Set<String> = []
     @State private var showMarkdownFor: KeyProblemRecord?
-    @State private var isExporting = false
+    @State private var pdfExport: PDFExport?
 
     var body: some View {
         NavigationStack {
             List {
+                if let error = model.lastError {
+                    Text(error).foregroundStyle(.red)
+                }
                 if model.keyProblems.isEmpty {
                     ContentUnavailableView(
                         "No key problems yet",
@@ -38,20 +40,14 @@ struct KeyView: View {
             .toolbar {
                 if model.keyExporter != nil {
                     ToolbarItem(placement: .primaryAction) {
-                        Button("Export PDF", systemImage: "square.and.arrow.up") { isExporting = true }
-                            .disabled(model.keyProblems.isEmpty)
+                        Button("Export PDF", systemImage: "square.and.arrow.up") {
+                            Task { pdfExport = await model.keyProblemsPDF() }
+                        }
+                        .disabled(model.keyProblems.isEmpty)
                     }
                 }
             }
-            .fileExporter(
-                isPresented: $isExporting,
-                document: KeyPDFDocument(),
-                contentType: .pdf,
-                defaultFilename: model.keyExporter?.suggestedFilename ?? "Key Problems.pdf"
-            ) { result in
-                guard case let .success(url) = result else { return }
-                Task { await model.exportKeyProblems(to: url) }
-            }
+            .savesPDF(pdfExport, onFailure: model.reportExportFailure)
             .sheet(item: $showMarkdownFor) { record in
                 if let problem = record.problem {
                     MarkdownSolutionView(markdown: "$\(problem.promptLatex)$")
@@ -160,20 +156,5 @@ private struct KeyProblemRow: View {
             get: { noteDrafts[record.problemID] ?? model.keyNote(for: record.problemID) ?? "" },
             set: { noteDrafts[record.problemID] = $0 }
         )
-    }
-}
-
-/// `fileExporter` needs a document to name the destination; the real bytes are written by
-/// the exporter once KaTeX has signalled the page is fully typeset — mirrors `SessionsView`'s
-/// `SessionPDFDocument`.
-private struct KeyPDFDocument: FileDocument {
-    static let readableContentTypes: [UTType] = [.pdf]
-
-    init() {}
-
-    init(configuration: ReadConfiguration) throws {}
-
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: Data())
     }
 }
